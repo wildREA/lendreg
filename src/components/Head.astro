@@ -1,0 +1,34 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  url?: string;
+}
+
+const { title, description = "A dedicated dev project", image = "/", url = "" } = Astro.props;
+---
+
+<!-- Page title -->
+<title>{title}</title>
+
+<!-- Standard Meta Tags -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content={description} />
+<meta name="generator" content={Astro.generator} />
+<meta name="theme-color" content="#1A1A1A" />
+
+<!-- Open Graph meta tags -->
+<meta property="og:site_name" content="Lendreg" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content="article" />
+
+<!-- Twitter card meta tags -->
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+
+<!-- Favicon -->
+<link rel="icon" type="image/png" href="/" />

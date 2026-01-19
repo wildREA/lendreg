@@ -14,8 +14,8 @@ func CheckInternalServerStatus(w http.ResponseWriter, err error) bool {
 	return false
 }
 
-func ValidateQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Product) bool {
-	if scanErr := rows.Scan(&p.ID, &p.Name, &p.Price); scanErr != nil {
+func ValidateQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Lend) bool {
+	if scanErr := rows.Scan(&p.StudentID, &p.FullName, &p.Computer, &p.Serial, &p.MouseSerial, &p.ReturnDate); scanErr != nil {
 		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
 		return true
 	}

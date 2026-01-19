@@ -1,22 +1,38 @@
 ---
+import { GetLends } from '../lib/api.ts'
+const lends = await GetLends();
+
 import astroLogo from '../assets/astro.svg';
 import background from '../assets/background.svg';
 ---
 
 <div id="container" class="max-w-md mx-auto p-6">
-	<form class="space-y-5">
-		<div class="flex flex-col">
-			<label for="name" class="mb-2 text-sm font-semibold text-gray-700">Name:</label>
-			<input type="text" id="name" name="name" required class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-		</div>
-		<div class="flex flex-col">
-			<label for="email" class="mb-2 text-sm font-semibold text-gray-700">Email:</label>
-			<input type="email" id="email" name="email" required class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-		</div>
-		<div class="flex flex-col">
-			<label for="message" class="mb-2 text-sm font-semibold text-gray-700">Message:</label>
-			<textarea id="message" name="message" required class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" rows="5"></textarea>
-		</div>
-		<button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-200 ease-in-out">Submit</button>
-	</form>
+	<main>
+		<section>
+			<table class="w-full border-collapse border border-gray-300">
+				<thead class="bg-gray-100">
+					<tr> <!-- Columns -->
+						<th class="border border-gray-300 p-2 text-left">Student ID</th>
+						<th class="border border-gray-300 p-2 text-left">Name</th>
+						<th class="border border-gray-300 p-2 text-left">Computer</th>
+						<th class="border border-gray-300 p-2 text-left">Serial</th>
+						<th class="border border-gray-300 p-2 text-left">Mouse (Serial)</th>
+						<th class="border border-gray-300 p-2 text-left">Return By</th>
+					</tr>
+				</thead>
+				<tbody>
+					{lends.map((p: any) => (  // Model mapping from struct --> lend.go
+						<tr> <!-- Rows -->
+							<td class="border border-gray-300 p-2">{p.student_id}</td>
+							<td class="border border-gray-300 p-2">{p.full_name}</td>
+							<td class="border border-gray-300 p-2">{p.computer}</td>
+							<td class="border border-gray-300 p-2">{p.serial}</td>
+							<td class="border border-gray-300 p-2">{p.mouse_serial}</td>
+							<td class="border border-gray-300 p-2">{p.return_date}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</section>
+	</main>
 </div>

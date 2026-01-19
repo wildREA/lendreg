@@ -1,8 +1,21 @@
 ---
+import '../styles/global.css';
+import Head from "../components/Head.astro"
 import Lendreg from "../components/Lendreg.astro";
 import Layout from "../layouts/Layout.astro";
 ---
 
-<Layout>
-	<Lendreg />
-</Layout>
+<html lang="en">
+  	<head>
+    	<Head
+      	title="TI | Lends"
+      	description="An overview of all lended peripherals"
+      	url="/"
+    	/>
+  	</head>
+  	<body class="m-0 p-0 bg-[#]"> <!-- Change color at some -->
+	    <Layout>
+			<Lendreg />
+		</Layout>
+	</body>
+</html>
