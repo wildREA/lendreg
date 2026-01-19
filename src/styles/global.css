@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* Ensure the footer sits at the bottom on short pages */
+body {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+/* Push footer to the bottom when body is a flex column */
+#footer-section {
+	margin-top: auto;
+}
