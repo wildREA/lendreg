@@ -1,0 +1,38 @@
+---
+import "../styles/navbar.css";
+import { ROUTES } from "../config/navigation";
+---
+
+<div class="fixed top-0 left-0 right-0 z-50 m-0 p-0 bg-[#212121] border-red-700 border-b-1 select-none" id="header">
+    <div class="m-0 p-[5px] md:p-2 flex items-center justify-between" id="content-container">
+        <a href={ROUTES.HOME} class="flex items-center select-none cursor-pointer" id="branding">
+            <img class="w-8 h-8 md:w-10 md:h-10 lg:w-11 lg:h-11 object-cover border-white border-1" id="logo" src="/" alt="Website Banner" />
+            <div class="text-[#C9C9C9] text-sm md:text-base lg:text-[1.2rem] font-bold ml-2 md:ml-3 lg:ml-4" id="title">
+                <h1><span class="text-red-700">6</span>7</h1>
+            </div>
+        </a>
+
+        <!-- Mobile menu button -->
+        <button id="mobile-menu-btn" class="md:hidden text-[#C9C9C9] hover:text-white">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+
+        <!-- Desktop navigation -->
+        <nav class="hidden md:flex items-center justify-end gap-4 lg:gap-6 mr-4 lg:mr-6">
+            <a href={ROUTES.HOME} class="text-[#C9C9C9] hover:text-white transition-colors">Home</a>
+            <a href={ROUTES.ADMIN} class="text-[#C9C9C9] hover:text-white transition-colors">Admin</a>
+            <a href={ROUTES.LOGIN} class="text-[#C9C9C9] hover:text-white transition-colors">Login</a>
+        </nav>
+    </div>
+
+    <!-- Mobile navigation -->
+    <nav id="mobile-menu" class="hidden md:hidden bg-[#2a2a2a] border-t border-red-700 animate-fade-down">
+        <a href={ROUTES.HOME} class="block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors">Home</a>
+        <a href={ROUTES.ADMIN} class="block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors">Admin</a>
+        <a href={ROUTES.LOGIN} class="block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors">Login</a>
+    </nav>
+</div>
+
+<script src="/scripts/navbar.js" is:inline></script>
