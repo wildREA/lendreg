@@ -50,8 +50,3 @@ func Connect() {
 	db.SetMaxIdleConns(1)
 	db.SetConnMaxIdleTime(1 * time.Minute)
 }
-
-// Allow query calls from handlers
-func Query(query string, args ...interface{}) (*sql.Rows, error) {
-	return db.Query(query, args...)
-}
