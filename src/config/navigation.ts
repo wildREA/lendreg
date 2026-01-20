@@ -1,11 +1,12 @@
 /**
  * Navigation routes configuration
- * Centralized backend-style routing for the website
+ * Centralized routing for the website
  */
 
 export const ROUTES = {
   HOME: '/',
-  ADMIN: '/TI_ADMIN', // check later if can somehow add auth check like C# [Authorization]
+  ADMIN: '/admin', // Use JWT and check for roles from cookies taken from instructor tables in database upon login
+  LOGIN: 'login',
 } as const;
 
 export const NAVIGATION_ITEMS = [
@@ -18,5 +19,10 @@ export const NAVIGATION_ITEMS = [
     label: 'Admin',
     href: ROUTES.ADMIN,
     id: 'nav-admin',
+  },
+  {
+    label: 'Login',
+    href: ROUTES.LOGIN,
+    id: 'nav-login',
   },
 ] as const;

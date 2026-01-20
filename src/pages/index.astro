@@ -1,8 +1,9 @@
 ---
 import '../styles/global.css';
-import Head from "../components/Head.astro"
-import Lendreg from "../components/Lendreg.astro";
 import Layout from "../layouts/Layout.astro";
+import Head from "../components/Head.astro"
+import NavbarAsHeader from '../components/NavbarAsHeader.astro';
+import Lendreg from "../components/Lendreg.astro";
 ---
 
 <html lang="en">
@@ -13,8 +14,9 @@ import Layout from "../layouts/Layout.astro";
       	url="/"
     	/>
   	</head>
-  	<body class="m-0 p-0 bg-[#]"> <!-- Change color at some -->
+  	<body class="m-0 p-0 bg-[#212121]">
 	    <Layout>
+			<NavbarAsHeader />
 			<Lendreg />
 		</Layout>
 	</body>
