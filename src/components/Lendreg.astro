@@ -1,34 +1,33 @@
 ---
-import { GetLends } from '../lib/api.ts'
-const lends = await GetLends();
+import { getLends } from '../lib/api.ts';
+const lends = await getLends();
 
 import astroLogo from '../assets/astro.svg';
 import background from '../assets/background.svg';
 ---
-
-<div id="container" class="max-w-md mx-auto p-6">
+<div id="container" class="max-w-auto mx-auto p-24 overflow-x-auto">
 	<main>
-		<section>
-			<table class="w-full border-collapse border border-gray-300">
-				<thead class="bg-gray-100">
+		<section class="flex justify-center">
+			<table class="w-full min-w-max max-w-5xl border-collapse border border-gray-300 mx-auto">
+				<thead class="bg-[#212121] text-[#C9C9C9]">
 					<tr> <!-- Columns -->
-						<th class="border border-gray-300 p-2 text-left">Student ID</th>
-						<th class="border border-gray-300 p-2 text-left">Name</th>
-						<th class="border border-gray-300 p-2 text-left">Computer</th>
-						<th class="border border-gray-300 p-2 text-left">Serial</th>
-						<th class="border border-gray-300 p-2 text-left">Mouse (Serial)</th>
-						<th class="border border-gray-300 p-2 text-left">Return By</th>
+						<th class="border border-[#555555] p-2 text-left">Student ID</th>
+						<th class="border border-[#555555] p-2 text-left">Name</th>
+						<th class="border border-[#555555] p-2 text-left">Computer</th>
+						<th class="border border-[#555555] p-2 text-left">Serial</th>
+						<th class="border border-[#555555] p-2 text-left">Mouse (Serial)</th>
+						<th class="border border-[#555555] p-2 text-left">Return By</th>
 					</tr>
 				</thead>
-				<tbody>
-					{lends.map((p: any) => (  // Model mapping from struct --> lend.go
+				<tbody class="bg-[#2A2A2A] text-[#C9C9C9]">
+					{lends.map((p: any) => (  // Model mapping from struct <-- lend.go
 						<tr> <!-- Rows -->
-							<td class="border border-gray-300 p-2">{p.student_id}</td>
-							<td class="border border-gray-300 p-2">{p.full_name}</td>
-							<td class="border border-gray-300 p-2">{p.computer}</td>
-							<td class="border border-gray-300 p-2">{p.serial}</td>
-							<td class="border border-gray-300 p-2">{p.mouse_serial}</td>
-							<td class="border border-gray-300 p-2">{p.return_date}</td>
+							<td class="border border-[#555555] p-2">{p.student_id}</td>
+							<td class="border border-[#555555] p-2">{p.full_name}</td>
+							<td class="border border-[#555555] p-2">{p.computer}</td>
+							<td class="border border-[#555555] p-2">{p.serial}</td>
+							<td class="border border-[#555555] p-2">{p.mouse_serial}</td>
+							<td class="border border-[#555555] p-2">{p.return_date}</td>
 						</tr>
 					))}
 				</tbody>

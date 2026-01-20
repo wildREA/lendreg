@@ -1,6 +1,6 @@
 package domain
 
-// handlers.GetLends (specifies identifiers)
+// handlers.SendLendsAsJSON
 type Lend struct {
 	StudentID   int    `json:"student_id"`
 	FullName    string `json:"full_name"`

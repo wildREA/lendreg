@@ -22,7 +22,7 @@ func SendLendsAsJSON(w http.ResponseWriter, r *http.Request) {
 	lends := []domain.Lend{}
 	for rows.Next() {
 		var p domain.Lend
-		if middleware.ValidateQueryScan(w, rows, &p) {
+		if middleware.ValidateLendQueryScan(w, rows, &p) {
 			return
 		}
 		lends = append(lends, p)
