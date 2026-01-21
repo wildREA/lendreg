@@ -1,3 +1,6 @@
+// CORS wraps an http.HandlerFunc to add basic CORS headers and handle preflight
+// OPTIONS requests, allowing specified origin, methods, and headers before
+// delegating to the next handler.
 package middleware
 
 import "net/http"
