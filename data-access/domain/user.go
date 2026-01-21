@@ -13,3 +13,11 @@ type UserAuth struct {
 	Username     string
 	PasswordHash string
 }
+
+// handlers.RegisterHandler
+type RegisterRequest struct {
+	Email    string `json:"email"`
+	Username string `json:"username"`
+	Password string `json:"password"`
+	Key      string `json:"key"`
+}

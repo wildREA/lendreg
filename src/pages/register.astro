@@ -1,0 +1,23 @@
+---
+import '../styles/global.css';
+import Layout from "../layouts/Layout.astro";
+import Head from "../components/Head.astro"
+import NavbarAsHeader from '../components/NavbarAsHeader.astro';
+import RegisterForm from 'src/components/RegisterForm.astro';
+---
+
+<html lang="en">
+  	<head>
+    	<Head
+      	title="TI | Lends"
+      	description="An overview of all lended peripherals"
+      	url="/"
+    	/>
+  	</head>
+  	<body class="m-0 p-0 bg-[#212121]">
+	    <Layout>
+			<NavbarAsHeader />
+			<RegisterForm />
+		</Layout>
+	</body>
+</html>

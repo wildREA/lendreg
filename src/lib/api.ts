@@ -6,7 +6,7 @@ export async function getLends() {
     return res.json();
 }
 
-export async function postFormData(usernameOrEmail: string, password: string, key: string) {
+export async function postLoginData(usernameOrEmail: string, password: string, key: string) {
     const res = await fetch(apiURL + '/login', { 
         method: 'POST',
         headers: {
@@ -15,5 +15,17 @@ export async function postFormData(usernameOrEmail: string, password: string, ke
         body: JSON.stringify({ usernameOrEmail, password, key })
     })
     if (!res.ok) throw new Error("Not enough trust, deny you to be safe: API died :(");
+    return res;
+}
+
+export async function postRegisterData(email: string, username: string, password: string, key: string) {
+    const res = await fetch(apiURL + '/register', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, username, password, key })
+    })
+    if (!res.ok) throw new Error("We were prejudice about your user credentials: API died :(");
     return res;
 }

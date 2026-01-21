@@ -57,13 +57,12 @@
 </div>
 
 <script>
-	import { postFormData } from "@lib/api";
+	import { postLoginData } from "@lib/api";
 
 	async function verifyParse(usernameOrEmail: string, password: string, key: string) {
 		try {
-			const res = await postFormData(usernameOrEmail, password, key);
+			const res = await postLoginData(usernameOrEmail, password, key);
 			if (res.ok) console.log("Authorization parsed.");
-			else console.log("Denied false author.")
 		} catch (err) {
 			console.log('Denied false author.')
 		}

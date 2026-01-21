@@ -1,0 +1,97 @@
+---
+---
+
+<div id="container" class="max-w-auto mx-auto min-h-screen flex items-center justify-center p-24">
+	<main class="w-full flex justify-center">
+		<section class="w-full flex justify-center">
+			<form id="login-form" class="w-full max-w-2xl border border-[#555555] bg-[#2A2A2A] text-[#C9C9C9]">
+				<div class="bg-[#212121] text-[#C9C9C9] px-4 py-3 border-b border-[#555555]">
+					<h2 class="text-lg font-semibold">Login</h2>
+				</div>
+				<div class="p-4 space-y-4">
+					<div>
+						<label for="email" class="block text-sm mb-1">Email</label>
+						<input
+							autocomplete="off"
+							type="text"
+							id="email"
+							name="email"
+							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555]"
+							required
+						/>
+					</div>
+					<div>
+						<label for="username" class="block text-sm mb-1">Username</label>
+						<input
+							autocomplete="off"
+							type="text"
+							id="username"
+							name="username"
+							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555]"
+							required
+						/>
+					</div>
+					<div>
+						<label for="password" class="block text-sm mb-1">Password</label>
+						<input
+							autocomplete="off"
+							type="password"
+							id="password"
+							name="password"
+							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555]"
+							required
+						/>
+					</div>
+					<div>
+						<label for="key" class="block text-sm mb-1">Key</label>
+						<input
+							autocomplete="off"
+							type="text"
+							id="key"
+							name="key"
+							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555]"
+							required
+						/>
+					</div>
+					<div class="flex items-center justify-end gap-3 pt-2">
+						<a href="/" class="border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D]">
+							Cancel
+						</a>
+						<button type="submit" class="border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D]">
+							Submit
+						</button>
+					</div>
+				</div>
+			</form>
+		</section>
+	</main>
+</div>
+
+<script>
+	import { postRegisterData } from "@lib/api";
+
+	async function verifyParse(email: string, username: string, password: string, key: string) {
+		try {
+			const res = await postRegisterData(email, username, password, key);
+			if (res.ok) console.log("Authorization parsed.");
+		} catch (err) {
+			console.log('Denied failed author.')
+		}
+	}
+
+	// Handle request from form submission
+	async function handleSubmit(event: Event) {
+		event.preventDefault(); // Prevent URL encoding
+		event.stopPropagation();
+
+		const email = (document.getElementById('email') as HTMLInputElement).value;
+		const username = (document.getElementById('username') as HTMLInputElement).value;
+		const password = (document.getElementById('password') as HTMLInputElement).value;
+		const key = (document.getElementById('key')as HTMLInputElement).value;
+
+		await verifyParse(email, username, password, key);
+	}
+
+	const form = document.getElementById('login-form');
+	if (form) form.addEventListener('submit', handleSubmit);
+</script>
