@@ -4,6 +4,16 @@ import Layout from "../layouts/Layout.astro";
 import Head from "../components/Head.astro"
 import NavbarAsHeader from '../components/NavbarAsHeader.astro';
 import LendForm from "../components/LendForm.astro";
+import { getSession } from "@lib/api";
+import { isAuthenticated } from "../lib/states";
+
+const cookie = Astro.request.headers.get("cookie");
+const session = await getSession(cookie);
+const authenticated = isAuthenticated(session);
+
+if (!authenticated) {
+	return Astro.redirect("/login");
+}
 ---
 
 <html lang="en">
@@ -19,5 +29,6 @@ import LendForm from "../components/LendForm.astro";
 			<NavbarAsHeader />
 			<LendForm />
 		</Layout>
+
 	</body>
 </html>

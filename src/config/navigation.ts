@@ -6,7 +6,9 @@
 export const ROUTES = {
   HOME: '/',
   ADMIN: '/admin', // Use JWT and check for roles from cookies taken from instructor tables in database upon login
-  LOGIN: 'login',
+  LOGIN: '/login',
+  REGIST: '/register',
+  LOGOUT: '/logout',
 } as const;
 
 export const NAVIGATION_ITEMS = [
@@ -24,5 +26,15 @@ export const NAVIGATION_ITEMS = [
     label: 'Login',
     href: ROUTES.LOGIN,
     id: 'nav-login',
+  },
+  {
+    label: 'Regist',
+    href: ROUTES.REGIST,
+    id: 'nav-regist'
+  },
+  {
+    label: 'Logout',
+    href: ROUTES.LOGOUT,
+    id: 'nav-logout'
   },
 ] as const;
