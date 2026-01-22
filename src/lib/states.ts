@@ -13,7 +13,7 @@ export function shouldShowAdmin(authenticated: boolean) {
 }
 
 export function shouldShowLogout(pathname: string, authenticated: boolean) {
-    return !authenticated && pathname === ROUTES.LOGIN;
+    return authenticated && pathname !== ROUTES.LOGIN;
 }
 
 export function shouldShowLogin(pathname: string, authenticated: boolean) {
