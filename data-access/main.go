@@ -3,6 +3,7 @@ package main
 import (
 	"data-access/db"
 	"data-access/handlers"
+	jwtauth "data-access/jwt-authentication"
 	"data-access/middleware"
 	"log"
 	"net/http"
@@ -23,6 +24,7 @@ func main() {
 	http.HandleFunc("/api/lends", logRequest(middleware.CORS(handlers.SendLendsAsJSON)))
 	http.HandleFunc("/api/login", logRequest(middleware.CORS(handlers.LoginHandler)))
 	http.HandleFunc("/api/register", logRequest(middleware.CORS(handlers.RegisterHandler)))
+	http.HandleFunc("/api/admin", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.AdminHandler))))
 
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
