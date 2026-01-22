@@ -29,7 +29,7 @@ func ValidateLendQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Lend
 
 // ValidateUserQueryScan validates a user lookup and translates "not found" into an auth error for login flows.
 func ValidateUserQueryScan(w http.ResponseWriter, row *sql.Row, u *models.UserAuth) bool {
-	if err := row.Scan(&u.ID, &u.Username, &u.Email, &u.PasswordHash); err != nil {
+	if err := row.Scan(&u.ID, &u.Username, &u.Email, &u.PasswordHash, &u.Key); err != nil {
 		if err == sql.ErrNoRows {
 			http.Error(w, "Invalid credentials", http.StatusUnauthorized)
 			return true

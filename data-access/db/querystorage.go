@@ -7,7 +7,7 @@ const ViewLends = `SELECT * FROM OWL_LENDREG.vLended`
 const FindUserByUsernameOrEmail = `
 	SELECT id, username, email, password, key
 	FROM OWL_LENDREG.Users
-	WHERE username = :1 OR email = :1
+	WHERE username = :1 OR email = :2
 `
 
 const CheckUsernameAvailability = `
