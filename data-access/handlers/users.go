@@ -124,14 +124,18 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 	payload.Key = keyHash
 
-	// Persists the new user and responds with a confirmation of registration.
+	// Persists the new user and responds with a confirmation of registration and grants JWT cookies with a token.
 	if err := middleware.RegisterUserIntoDB(&payload); err != nil {
 		log.Printf("RegisterUserIntoDB error: %v", err)
 		http.Error(w, "Failed to register user", http.StatusInternalServerError)
 		return
 	}
 
-	// Grant Jwt Cookie w/ token
+	if err := jwtauth.CreateJwtToken(w, &domain.RegisterRequest{Username: payload.Username}); err != nil {
+		log.Printf("CreateJwtToken error: %v", err)
+		http.Error(w, "Failed to create session", http.StatusInternalServerError)
+		return
+	}
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
