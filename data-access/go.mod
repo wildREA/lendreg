@@ -7,7 +7,10 @@ require (
 	github.com/joho/godotenv v1.5.1
 )
 
-require github.com/dgrijalva/jwt-go v3.2.0+incompatible // indirect
+require (
+	github.com/dgrijalva/jwt-go v3.2.0+incompatible // indirect
+	github.com/golang-jwt/jwt/v5 v5.3.0 // indirect
+)
 
 require (
 	github.com/go-logfmt/logfmt v0.6.0 // indirect
