@@ -3,6 +3,7 @@ package handlers
 import (
 	"data-access/db"
 	"data-access/domain"
+	jwtauth "data-access/jwt-authentication"
 	"data-access/middleware"
 	"encoding/json"
 	"log"
@@ -43,7 +44,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Seeks existing users by username or by email, in comparison to the identifier.
-	row := db.QueryRow(db.FindUserByUsernameOrEmail, payload.UsernameOrEmail)
+	row := db.QueryRow(db.FindUserByUsernameOrEmail, payload.UsernameOrEmail, payload.UsernameOrEmail)
 
 	var u domain.UserAuth
 	if middleware.ValidateUserQueryScan(w, row, &u) {
@@ -60,7 +61,12 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// After password and key validation, authorize client JWT cookies. Refresh every active session once to 30 days from current time, expire after days due.
+	// After password and key validation, authorize client JWT cookies.
+	if err := jwtauth.CreateJwtToken(w, &domain.RegisterRequest{Username: u.Username}); err != nil {
+		log.Printf("CreateJwtToken error: %v", err)
+		http.Error(w, "Failed to create session", http.StatusInternalServerError)
+		return
+	}
 
 	// Isues an OK response when authentication succeeds.
 	w.WriteHeader(http.StatusOK)

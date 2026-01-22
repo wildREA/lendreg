@@ -1,48 +1,74 @@
 package jwtauth
 
 import (
-	models "data-access/domains"
+	"data-access/domain"
+	"errors"
 	"net/http"
+	"os"
 	"time"
 
-	"github.com/dgrijalva/jwt-go"
+	"github.com/golang-jwt/jwt/v5"
 )
 
-func setupSecureCookies(w http.ResponseWriter, ts tokenString) {
+func setupSecureCookies(w http.ResponseWriter, ts string) {
+	secure := os.Getenv("APP_ENV") == "production"
 	http.SetCookie(w, &http.Cookie{
-		Name: 		"token",
-		Value: 		ts,
-		Expires: 	time.Now().Add(time.Hour * 24),
-		HttpOnly:	true,
-		Secure: 	true,
-		SameSite: 	http.SameSiteStrictMode,
+		Name:     "token",
+		Value:    ts,
+		Expires:  time.Now().Add(time.Hour * 24),
+		HttpOnly: true,
+		Secure:   secure,
+		SameSite: http.SameSiteStrictMode,
+		Path:     "/",
 	})
-
-	w.Write([]byte("Login successful!"))
 }
 
-func createJwtToken(w http.ResponseWriter, r http.Request, p *models.RegisterRequest) {
+func CreateJwtToken(w http.ResponseWriter, p *domain.RegisterRequest) error {
+	jwtKey := []byte(os.Getenv("JWT_KEY"))
+	if len(jwtKey) == 0 {
+		return errors.New("missing JWT_KEY")
+	}
+
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"username": p.Username,
 		"exp":      time.Now().Add(time.Hour * 24).Unix(),
 	})
-	
-	jwtKey := os.Getenv("JWT_KEY")
+
 	tokenString, err := token.SignedString(jwtKey)
 	if err != nil {
-		http.Error(w, "Error generating token", http.StatusInternalServerError)
-		return
+		return err
 	}
 
 	setupSecureCookies(w, tokenString)
+	return nil
 }
 
-func protectedHandler(w http.ResponseWriter, r http.Request, payload) {
+func ProtectedHandler(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, err := validateJWTFromRequest(r)
+		if err != nil {
+			http.Error(w, "Invalid or missing token", http.StatusUnauthorized)
+			return
+		}
+		next(w, r)
+	}
+}
+
+func validateJWTFromRequest(r *http.Request) (*jwt.Token, error) {
 	cookie, err := r.Cookie("token")
 	if err != nil {
-		http.Error(w, "No token provided", http.StatusUnauthorized)
-		return
+		return nil, err
 	}
 
-	createJwtToken(w, r, payload)
+	jwtKey := []byte(os.Getenv("JWT_KEY"))
+	if len(jwtKey) == 0 {
+		return nil, errors.New("missing JWT_KEY")
+	}
+
+	return jwt.Parse(cookie.Value, func(token *jwt.Token) (interface{}, error) {
+		if token.Method != jwt.SigningMethodHS256 {
+			return nil, errors.New("unexpected signing method")
+		}
+		return jwtKey, nil
+	})
 }
