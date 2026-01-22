@@ -50,17 +50,15 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := middleware.CompareHashAndPassword(u.PasswordHash, payload.Password); err != nil {
+	if err := middleware.CompareHashAndSecrets(u.PasswordHash, payload.Password); err != nil {
 		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
 		return
 	}
 
-	if err := middleware.CompareHashAndPassword(u.Key, payload.Key); err != nil {
+	if err := middleware.CompareHashAndSecrets(u.Key, payload.Key); err != nil {
 		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
 		return
 	}
-
-	// Check if user is an instructor (role: 'instructor').
 
 	// After password and key validation, authorize client JWT cookies. Refresh every active session once to 30 days from current time, expire after days due.
 
