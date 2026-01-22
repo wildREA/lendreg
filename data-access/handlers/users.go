@@ -51,12 +51,12 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := middleware.CompareHashAndSecrets(u.PasswordHash, payload.Password); err != nil {
+	if err := middleware.CompareHashAndSecret(u.PasswordHash, payload.Password); err != nil {
 		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
 		return
 	}
 
-	if err := middleware.CompareHashAndSecrets(u.Key, payload.Key); err != nil {
+	if err := middleware.CompareHashAndSecret(u.Key, payload.Key); err != nil {
 		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
 		return
 	}
@@ -69,6 +69,18 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Isues an OK response when authentication succeeds.
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]string{"status": "authenticated"})
+}
+
+func LogoutHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		return
+	}
+
+	jwtauth.ClearJwtToken(w)
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -119,11 +131,20 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Grant Jwt Cookie w/ token
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(map[string]string{"status": "registered"})
+}
 
-	// JWT here
+func SessionHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		return
+	}
 
-	// If flexible enough without conflict, might be able to use LoginHandler here: Acts as login -> Verifies user exists -> Grants JWT cookies.
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]string{"authenticated": "true"})
 }

@@ -9,7 +9,7 @@ import (
 )
 
 // ComparedHashAndPassword verifies the client's hashed password for login matches the hash of the one in the database (if user exists by prior validation)
-func CompareHashAndSecrets(hash string, password string) error {
+func CompareHashAndSecret(hash string, password string) error {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
 }
 
@@ -39,8 +39,4 @@ func HashKey(w http.ResponseWriter, key string) (string, error) {
 func RegisterUserIntoDB(p *domain.RegisterRequest) error {
 	_, err := db.Exec(db.InsertUser, p.Username, p.Email, p.Password, p.Key)
 	return err
-}
-
-func CheckIfUserIsInstructor() {
-
 }

@@ -23,6 +23,20 @@ func setupSecureCookies(w http.ResponseWriter, ts string) {
 	})
 }
 
+func ClearJwtToken(w http.ResponseWriter) {
+	secure := os.Getenv("APP_ENV") == "production"
+	http.SetCookie(w, &http.Cookie{
+		Name:     "token",
+		Value:    "",
+		Expires:  time.Unix(0, 0),
+		MaxAge:   -1,
+		HttpOnly: true,
+		Secure:   secure,
+		SameSite: http.SameSiteStrictMode,
+		Path:     "/",
+	})
+}
+
 func CreateJwtToken(w http.ResponseWriter, p *domain.RegisterRequest) error {
 	jwtKey := []byte(os.Getenv("JWT_KEY"))
 	if len(jwtKey) == 0 {

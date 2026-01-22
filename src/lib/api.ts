@@ -6,7 +6,21 @@ export async function getLends() {
     return res.json();
 }
 
-export async function postLoginData(usernameOrEmail: string, password: string, key: string) {
+export async function sendLend() {
+    var x = 1
+}
+
+// getSession is used by Wachete to monitor page loads
+export async function getSession() {
+    const res = await fetch(apiURL + '/session', {
+        method: 'GET',
+        credentials: 'include',
+    });
+    if (!res.ok) throw new Error("You're not one of us: API died :(")
+        return res.json();
+}
+
+export async function postLogin(usernameOrEmail: string, password: string, key: string) {
     const res = await fetch(apiURL + '/login', { 
         method: 'POST',
         headers: { 'Content-Type': 'application/json', },
@@ -17,7 +31,15 @@ export async function postLoginData(usernameOrEmail: string, password: string, k
     return res;
 }
 
-export async function postRegisterData(email: string, username: string, password: string, key: string) {
+export async function postLogout() {
+    const res = await fetch(apiURL + '/logout', {
+        method: 'POST',
+        credentials: 'include',
+    });
+    if (!res.ok) throw new Error("You're here forever: API died :(");
+}
+
+export async function postRegister(email: string, username: string, password: string, key: string) {
     const res = await fetch(apiURL + '/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', },
