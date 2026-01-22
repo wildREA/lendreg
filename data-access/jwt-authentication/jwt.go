@@ -59,7 +59,8 @@ func CreateJwtToken(w http.ResponseWriter, p *domain.RegisterRequest) error {
 
 func ProtectedHandler(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		_, err := validateJWTFromRequest(r)
+		_, err := ValidateJWTFromRequest(r)
+
 		if err != nil {
 			http.Error(w, "Invalid or missing token", http.StatusUnauthorized)
 			return
@@ -68,7 +69,7 @@ func ProtectedHandler(next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-func validateJWTFromRequest(r *http.Request) (*jwt.Token, error) {
+func ValidateJWTFromRequest(r *http.Request) (*jwt.Token, error) {
 	cookie, err := r.Cookie("token")
 	if err != nil {
 		return nil, err

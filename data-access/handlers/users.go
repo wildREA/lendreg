@@ -139,12 +139,15 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func SessionHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
+	if r.Method != http.MethodGet {
 		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
 		return
 	}
 
+	_, err := jwtauth.ValidateJWTFromRequest(r)
+	authenticated := err == nil
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]string{"authenticated": "true"})
+	json.NewEncoder(w).Encode(map[string]bool{"authenticated": authenticated})
 }
