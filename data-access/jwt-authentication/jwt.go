@@ -26,7 +26,8 @@ func createJwtToken(w http.ResponseWriter, r http.Request, p *models.RegisterReq
 		"username": p.Username,
 		"exp":      time.Now().Add(time.Hour * 24).Unix(),
 	})
-
+	
+	jwtKey := os.Getenv("JWT_KEY")
 	tokenString, err := token.SignedString(jwtKey)
 	if err != nil {
 		http.Error(w, "Error generating token", http.StatusInternalServerError)
