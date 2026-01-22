@@ -1,6 +1,7 @@
 ---
 import "../styles/navbar.css";
 import { ROUTES } from "../config/navigation";
+import sessionStatusUrl from "../lib/session?url";
 ---
 
 <div class="fixed top-0 left-0 right-0 z-50 m-0 p-0 bg-[#212121] border-red-700 border-b-1 select-none" id="header">
@@ -36,3 +37,4 @@ import { ROUTES } from "../config/navigation";
 </div>
 
 <script src="/scripts/navbar.js" is:inline></script>
+<script type="module" src={sessionStatusUrl}></script>
