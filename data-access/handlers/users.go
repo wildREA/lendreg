@@ -50,9 +50,15 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// middleware.ValidateCredentials: Hash request's password from JSON and compare to username's hashed password in database.
+	if err := middleware.CompareHashAndPassword(u.PasswordHash, payload.Password); err != nil {
+		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
+		return
+	}
 
-	// If password matches, check if user's key matches when hashed.
+	if err := middleware.CompareHashAndPassword(u.Key, payload.Key); err != nil {
+		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
+		return
+	}
 
 	// Check if user is an instructor (role: 'instructor').
 
@@ -109,9 +115,11 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Take from auth and go through with JWT cookies to the client of their credentials.
-	// If flexible enough without conflict, might be able to use LoginHandler here: Acts as login -> Verifies user exists -> Grants JWT cookies.
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(map[string]string{"status": "registered"})
+
+	// JWT here
+
+	// If flexible enough without conflict, might be able to use LoginHandler here: Acts as login -> Verifies user exists -> Grants JWT cookies.
 }

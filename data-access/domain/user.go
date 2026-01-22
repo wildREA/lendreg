@@ -12,6 +12,7 @@ type UserAuth struct {
 	Email        string
 	Username     string
 	PasswordHash string
+	Key          string
 }
 
 // handlers.RegisterHandler

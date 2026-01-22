@@ -40,3 +40,7 @@ func RegisterUserIntoDB(p *domain.RegisterRequest) error {
 	_, err := db.Exec(db.InsertUser, p.Username, p.Email, p.Password, p.Key)
 	return err
 }
+
+func CheckIfUserIsInstructor() {
+	// Later
+}
