@@ -24,7 +24,7 @@ const CheckIfEmailAlreadyRegistered = `
 
 const InsertUser = `
 	INSERT INTO OWL_LENDREG.Users (username, email, password, key)
-	VALUES (:1, :2, :3, :4);
+	VALUES (:1, :2, :3, :4)
 `
 
 // Allow query calls from handlers

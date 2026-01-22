@@ -102,8 +102,6 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 	payload.Key = keyHash
 
-	// FOR TOMORROW: `RegisterUserIntoDB` fails, and thus the whole registration comes to naught.
-	// Read server log on failed POST request by then.
 	// Persists the new user and responds with a confirmation of registration.
 	if err := middleware.RegisterUserIntoDB(&payload); err != nil {
 		log.Printf("RegisterUserIntoDB error: %v", err)
