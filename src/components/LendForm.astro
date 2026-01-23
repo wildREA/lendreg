@@ -6,39 +6,63 @@
 		<section class="w-full flex justify-center">
 			<form id="login-form" class="w-full max-w-2xl border border-[#555555] bg-[#2A2A2A] text-[#C9C9C9]">
 				<div class="bg-[#212121] text-[#C9C9C9] px-4 py-3 border-b border-[#555555]">
-					<h2 class="text-lg font-semibold">Login</h2>
+					<h2 class="text-lg font-semibold">Lend</h2>
 				</div>
 				<div class="p-4 space-y-4">
 					<div>
-						<label for="username" class="block text-sm mb-1">Username / Email</label>
+						<label for="student_id" class="block text-sm mb-1">Student ID</label>
 						<input
 							autocomplete="off"
 							type="text"
-							id="username_email"
-							name="username"
+							id="student_id"
+							name="student_id"
 							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555]"
 							required
 						/>
 					</div>
 					<div>
-						<label for="password" class="block text-sm mb-1">Password</label>
+						<label for="name" class="block text-sm mb-1">Name</label>
 						<input
 							autocomplete="off"
-							type="password"
-							id="password"
-							name="password"
+							type="text"
+							id="name"
+							name="name"
 							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555]"
 							required
 						/>
 					</div>
 					<div>
-						<label for="key" class="block text-sm mb-1">Key</label>
+						<label for="serial" class="block text-sm mb-1">Serial</label>
 						<input
 							autocomplete="off"
 							type="text"
-							id="key"
-							name="key"
+							id="serial"
+							name="serial"
 							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555]"
+							required
+						/>
+					</div>
+					<div>
+						<label for="mouse_serial" class="block text-sm mb-1">Mouse (Serial)</label>
+						<input
+							autocomplete="off"
+							type="text"
+							id="mouse_serial"
+							name="mouse_serial"
+							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555]"
+							required
+						/>
+					</div>
+					<div>
+						<label for="return_date" class="block text-sm mb-1">Return Date</label>
+						<input
+							autocomplete="off"
+							type="text"
+							id="return_date"
+							name="return_date"
+							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555] cursor-pointer"
+							placeholder="Select date..."
+							readonly
 							required
 						/>
 					</div>
@@ -58,6 +82,21 @@
 
 <script>
 	import { sendLend } from "@lib/api";
+	import flatpickr from "flatpickr";
+	import "flatpickr/dist/flatpickr.min.css";
+
+	const today = new Date();
+	const maxDate = new Date();
+	maxDate.setDate(today.getDate() + 90);
+
+	// Initialize date picker
+	flatpickr("#return_date", {
+		minDate: today,
+		maxDate: maxDate,
+		dateFormat: "Y-m-d",
+		theme: "dark", // or create custom theme matching your colors
+		disableMobile: false
+	});
 
 	async function verifyParse(usernameOrEmail: string, password: string, key: string) {
 		try {
