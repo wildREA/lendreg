@@ -58,11 +58,15 @@
 
 <script>
 	import { postLogin } from "@lib/api";
+import { ROUTES } from "src/config/navigation";
 
 	async function verifyParse(usernameOrEmail: string, password: string, key: string) {
 		try {
 			const res = await postLogin(usernameOrEmail, password, key);
-			if (res.ok) console.log("Authorization parsed.");
+			if (res.ok) {
+				sessionStorage.removeItem("session");
+				window.location.assign(ROUTES.HOME);
+			}
 		} catch (err) {
 			console.log('Denied false author.');
 		}
