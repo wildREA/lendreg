@@ -7,7 +7,7 @@ export async function getLends() {
 }
 
 export async function sendLend() {
-    var x = 1
+    var x = 1;
 }
 
 // getSession is used by Wachete to monitor page loads
@@ -23,7 +23,7 @@ export async function getSession(cookieHeader?: string | null) {
     }
 
     const res = await fetch(apiURL + '/session', options);
-    if (!res.ok) throw new Error("You're not one of us: API died :(")
+    if (!res.ok) return { authenticated: false };
         return res.json();
 }
 

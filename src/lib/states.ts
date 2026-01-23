@@ -12,16 +12,14 @@ export function shouldShowAdmin(authenticated: boolean) {
     return authenticated;
 }
 
-export function shouldShowLogout(pathname: string, authenticated: boolean) {
-    return authenticated && pathname !== ROUTES.LOGIN;
+export function shouldShowLogout(authenticated: boolean) {
+    return authenticated;
 }
 
 export function shouldShowLogin(pathname: string, authenticated: boolean) {
-    if (authenticated) return false;
-    return pathname !== ROUTES.LOGIN;
+    return !authenticated && pathname !== ROUTES.LOGIN;
 }
 
 export function shouldShowRegister(pathname: string, authenticated: boolean) {
-    if (authenticated) return false;
-    return pathname === ROUTES.LOGIN;
+    return !authenticated && pathname === ROUTES.LOGIN;
 }

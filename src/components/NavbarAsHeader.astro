@@ -1,7 +1,6 @@
 ---
 import "../styles/navbar.css";
 import { ROUTES } from "../config/navigation";
-import { getSession } from "@lib/api";
 import {
     isAuthenticated,
     shouldShowAdmin,
@@ -11,15 +10,14 @@ import {
 } from "../lib/states";
 import sessionStatusUrl from "../lib/session?url";
 
-const cookie = Astro.request.headers.get("cookie");
-const session = await getSession(cookie);
+const session = Astro.locals.session;
 const authenticated = isAuthenticated(session);
 const pathname = Astro.url.pathname;
 
 const showAdmin = shouldShowAdmin(authenticated);
 const showLogin = shouldShowLogin(pathname, authenticated);
 const showRegister = shouldShowRegister(pathname, authenticated);
-const showLogout = shouldShowLogout(pathname, authenticated);
+const showLogout = shouldShowLogout(authenticated);
 ---
 
 <div class="fixed top-0 left-0 right-0 z-50 m-0 p-0 bg-[#212121] border-red-700 border-b-1 select-none" id="header">
@@ -41,36 +39,70 @@ const showLogout = shouldShowLogout(pathname, authenticated);
         <!-- Desktop navigation -->
         <nav class="hidden md:flex items-center justify-end gap-4 lg:gap-6 mr-4 lg:mr-6">
             <a href={ROUTES.HOME} class="text-[#C9C9C9] hover:text-white transition-colors">Home</a>
-            {showAdmin && (
-                <a href={ROUTES.ADMIN} class="text-[#C9C9C9] hover:text-white transition-colors">Admin</a>
-            )}
-            {showLogin && (
-                <a href={ROUTES.LOGIN} class="text-[#C9C9C9] hover:text-white transition-colors">Login</a>
-            )}
-            {showRegister && (
-                <a href={ROUTES.REGIST} class="text-[#C9C9C9] hover:text-white transition-colors">Register</a>
-            )}
-            {showLogout && (
-                <a href={ROUTES.LOGOUT} data-action="logout" class="text-[#C9C9C9] hover:text-white transition-colors">Logout</a>
-            )}
+            <a
+                href={ROUTES.ADMIN}
+                data-nav="admin"
+                class={`text-[#C9C9C9] hover:text-white transition-colors ${showAdmin ? "" : "hidden"}`}
+            >
+                Admin
+            </a>
+            <a
+                href={ROUTES.LOGIN}
+                data-nav="login"
+                class={`text-[#C9C9C9] hover:text-white transition-colors ${showLogin ? "" : "hidden"}`}
+            >
+                Login
+            </a>
+            <a
+                href={ROUTES.REGIST}
+                data-nav="register"
+                class={`text-[#C9C9C9] hover:text-white transition-colors ${showRegister ? "" : "hidden"}`}
+            >
+                Register
+            </a>
+            <a
+                href={ROUTES.LOGOUT}
+                data-nav="logout"
+                data-action="logout"
+                class={`text-[#C9C9C9] hover:text-white transition-colors ${showLogout ? "" : "hidden"}`}
+            >
+                Logout
+            </a>
         </nav>
     </div>
 
     <!-- Mobile navigation -->
     <nav id="mobile-menu" class="hidden md:hidden bg-[#2a2a2a] border-t border-red-700 animate-fade-down">
         <a href={ROUTES.HOME} class="block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors">Home</a>
-        {showAdmin && (
-            <a href={ROUTES.ADMIN} class="block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors">Admin</a>
-        )}
-        {showLogin && (
-            <a href={ROUTES.LOGIN} class="block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors">Login</a>
-        )}
-        {showRegister && (
-            <a href={ROUTES.REGIST} class="block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors">Register</a>
-        )}
-        {showLogout && (
-            <a href={ROUTES.LOGOUT} data-action="logout" class="block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors">Logout</a>
-        )}
+        <a
+            href={ROUTES.ADMIN}
+            data-nav="admin"
+            class={`block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors ${showAdmin ? "" : "hidden"}`}
+        >
+            Admin
+        </a>
+        <a
+            href={ROUTES.LOGIN}
+            data-nav="login"
+            class={`block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors ${showLogin ? "" : "hidden"}`}
+        >
+            Login
+        </a>
+        <a
+            href={ROUTES.REGIST}
+            data-nav="register"
+            class={`block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors ${showRegister ? "" : "hidden"}`}
+        >
+            Register
+        </a>
+        <a
+            href={ROUTES.LOGOUT}
+            data-nav="logout"
+            data-action="logout"
+            class={`block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors ${showLogout ? "" : "hidden"}`}
+        >
+            Logout
+        </a>
     </nav>
 </div>
 

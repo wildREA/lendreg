@@ -69,11 +69,12 @@
 
 <script>
 	import { postRegister } from "@lib/api";
+import { ROUTES } from "src/config/navigation";
 
 	async function verifyParse(email: string, username: string, password: string, key: string) {
 		try {
 			const res = await postRegister(email, username, password, key);
-			if (res.ok) console.log("Authorization parsed.");
+			if (res.ok) window.location.assign(ROUTES.HOME);
 		} catch (err) {
 			console.log('Denied failed author.');
 		}

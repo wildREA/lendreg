@@ -1,9 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   const mobileMenuBtn = document.getElementById('mobile-menu-btn');
   const mobileMenu = document.getElementById('mobile-menu');
-  const squadDropdown = document.getElementById('squad-dropdown');
-  const squadMenu = document.querySelector('.squad-menu');
-  const squadButton = squadDropdown?.querySelector('button');
 
   // Mobile menu toggle
   mobileMenuBtn?.addEventListener('click', () => {
