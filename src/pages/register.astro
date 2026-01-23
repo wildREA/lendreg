@@ -4,6 +4,10 @@ import Layout from "../layouts/Layout.astro";
 import Head from "../components/Head.astro"
 import NavbarAsHeader from '../components/NavbarAsHeader.astro';
 import RegisterForm from 'src/components/RegisterForm.astro';
+import { redirectIfAuthenticated } from "@lib/route-guards";
+
+const redirect = await redirectIfAuthenticated(Astro);
+if (redirect) return redirect;
 ---
 
 <html lang="en">
