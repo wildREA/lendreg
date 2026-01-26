@@ -7,6 +7,22 @@ import (
 	"net/http"
 )
 
+// Ensures the request is a GET.
+func VerifyIsGetMethod(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		return
+	}
+}
+
+// Ensures the request is a POST.
+func VerifyIsPostMethod(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		return
+	}
+}
+
 // CheckInternalServerStatus returns true and writes a 500 response when a database operation fails unexpectedly.
 func CheckInternalServerStatus(w http.ResponseWriter, err error) bool {
 	if err != nil {
@@ -17,9 +33,19 @@ func CheckInternalServerStatus(w http.ResponseWriter, err error) bool {
 	return false
 }
 
-// ValidateLendQueryScan ensures lend query results are usable and reports a server error if they are not.
+// ValidateLendQueryScan ensures lend query results are usable and reports a server error if they're not.
 func ValidateLendQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Lend) bool {
 	if scanErr := rows.Scan(&p.StudentID, &p.FullName, &p.Computer, &p.Serial, &p.MouseSerial, &p.ReturnDate); scanErr != nil {
+		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
+		return true
+	}
+
+	return false
+}
+
+// ValidateStudents ensures students query results are usable and reports a server error if they're not
+func ValidateStudentsQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Student) bool {
+	if scanErr := rows.Scan(&p.ID, &p.FullName); scanErr != nil {
 		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
 		return true
 	}
@@ -113,4 +139,52 @@ func ValidateEmailAvailability(w http.ResponseWriter, row *sql.Row, e *models.Re
 	}
 
 	return false
+}
+
+// Checks if a student exists in the database.
+func CheckIfStudentExist(w http.ResponseWriter, row *sql.Row) (bool, bool) {
+	var count int
+	if err := row.Scan(&count); err != nil {
+		if err == sql.ErrNoRows {
+			return false, false // No rows means no conflict
+		}
+
+		log.Printf("CheckIfStudentExist DB error: %v", err)
+		http.Error(w, "DB error", http.StatusInternalServerError)
+		return false, true // Return true for "had error"
+	}
+
+	return count > 0, false // Return (hasConflict, hadError)
+}
+
+// CheckLendConflict scans a count query.
+func CheckLendConflict(w http.ResponseWriter, row *sql.Row) (bool, bool) {
+	var count int
+	if err := row.Scan(&count); err != nil {
+		if err == sql.ErrNoRows {
+			return false, false // No rows means no conflict
+		}
+
+		log.Printf("CheckLendConflict DB error: %v", err)
+		http.Error(w, "DB error", http.StatusInternalServerError)
+		return false, true // Return true for "had error"
+	}
+
+	return count > 0, false // Return (hasConflict, hadError)
+}
+
+// ScanCount scans a COUNT(*) query result.
+func ScanCount(w http.ResponseWriter, row *sql.Row) (int, bool) {
+	var count int
+	if err := row.Scan(&count); err != nil {
+		if err == sql.ErrNoRows {
+			return 0, false // No rows means count is 0
+		}
+
+		log.Printf("ScanCount DB error: %v", err)
+		http.Error(w, "DB error", http.StatusInternalServerError)
+		return 0, true // Return true for "had error"
+	}
+
+	return count, false // Return (count, hadError)
 }
