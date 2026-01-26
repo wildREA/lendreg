@@ -8,12 +8,12 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// ComparedHashAndPassword verifies the client's hashed password for login matches the hash of the one in the database (if user exists by prior validation)
+// CompareHashAndSecret verifies hashed password matches the database hash.
 func CompareHashAndSecret(hash string, password string) error {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
 }
 
-// Hashes password before registration to avoid plain passwords in the Users schema (database)
+// Hashes password before registration to avoid plain passwords.
 func HashPassword(w http.ResponseWriter, password string) (string, error) {
 	hashed, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
@@ -24,7 +24,7 @@ func HashPassword(w http.ResponseWriter, password string) (string, error) {
 	return string(hashed), nil
 }
 
-// Hashes key before registration to avoid plain keys in the Users schema (database)
+// Hashes key before registration to avoid plain keys.
 func HashKey(w http.ResponseWriter, key string) (string, error) {
 	hashed, err := bcrypt.GenerateFromPassword([]byte(key), bcrypt.DefaultCost)
 	if err != nil {
@@ -35,7 +35,7 @@ func HashKey(w http.ResponseWriter, key string) (string, error) {
 	return string(hashed), nil
 }
 
-// RegisterUserIntoDB is used to registrate the provided, if valid, registration body of data into the Users schema (database)
+// RegisterUserIntoDB is used to registrate the provided, if valid, registration body of data.
 func RegisterUserIntoDB(p *domain.RegisterRequest) error {
 	_, err := db.Exec(db.InsertUser, p.Username, p.Email, p.Password, p.Key)
 	return err

@@ -6,7 +6,6 @@ package middleware
 import "net/http"
 
 // Cross-Origin Resource Sharing (CORS)
-
 func CORS(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:4321")

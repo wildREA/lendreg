@@ -1,10 +1,11 @@
 package handlers
 
-import "net/http"
+import (
+	"data-access/middleware"
+	"net/http"
+)
 
+// AdminHandler verifies the processed request to the admin endpoint is of method POST.
 func AdminHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
-		return
-	}
+	middleware.VerifyIsPostMethod(w, r)
 }

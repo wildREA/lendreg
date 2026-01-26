@@ -10,6 +10,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
+// Sets a secure HTTP cookie containing the JWT token for authenticated sessions.
 func setupSecureCookies(w http.ResponseWriter, ts string) {
 	secure := os.Getenv("APP_ENV") == "production"
 	http.SetCookie(w, &http.Cookie{
@@ -23,6 +24,7 @@ func setupSecureCookies(w http.ResponseWriter, ts string) {
 	})
 }
 
+// Removes the authentication token by clearing the JWT cookie.
 func ClearJwtToken(w http.ResponseWriter) {
 	secure := os.Getenv("APP_ENV") == "production"
 	http.SetCookie(w, &http.Cookie{
@@ -37,6 +39,7 @@ func ClearJwtToken(w http.ResponseWriter) {
 	})
 }
 
+// Generates a JWT token for a user and stores it in a secure cookie.
 func CreateJwtToken(w http.ResponseWriter, p *domain.RegisterRequest) error {
 	jwtKey := []byte(os.Getenv("JWT_KEY"))
 	if len(jwtKey) == 0 {
@@ -57,6 +60,7 @@ func CreateJwtToken(w http.ResponseWriter, p *domain.RegisterRequest) error {
 	return nil
 }
 
+// Wraps an HTTP handler to require valid JWT authentication before execution.
 func ProtectedHandler(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		_, err := ValidateJWTFromRequest(r)
@@ -65,10 +69,12 @@ func ProtectedHandler(next http.HandlerFunc) http.HandlerFunc {
 			http.Error(w, "Invalid or missing token", http.StatusUnauthorized)
 			return
 		}
+
 		next(w, r)
 	}
 }
 
+// Retrieves and validates the JWT token from the request cookie.
 func ValidateJWTFromRequest(r *http.Request) (*jwt.Token, error) {
 	cookie, err := r.Cookie("token")
 	if err != nil {

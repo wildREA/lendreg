@@ -31,7 +31,6 @@ func EmailHandler(w http.ResponseWriter, p *domain.RegisterRequest) bool {
 
 // LoginHandler handles all logons from the '/api/login' API.
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
-	// Validates the request method and ensures the payload is well-formed.
 	if r.Method != http.MethodPost {
 		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
 		return
@@ -43,7 +42,6 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Seeks existing users by username or by email, in comparison to the identifier.
 	row := db.QueryRow(db.FindUserByUsernameOrEmail, payload.UsernameOrEmail, payload.UsernameOrEmail)
 
 	var u domain.UserAuth
@@ -61,19 +59,18 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// After password and key validation, authorize client JWT cookies.
 	if err := jwtauth.CreateJwtToken(w, &domain.RegisterRequest{Username: u.Username}); err != nil {
 		log.Printf("CreateJwtToken error: %v", err)
 		http.Error(w, "Failed to create session", http.StatusInternalServerError)
 		return
 	}
 
-	// Isues an OK response when authentication succeeds.
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]string{"status": "authenticated"})
 }
 
+// LogoutHandler terminates the user's current session by clearing their authentication token.
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
@@ -86,7 +83,6 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 
 // RegisterHandler handles all registrations from the '/api/register' API.
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
-	// Validates the request method and ensures the payload is well-formed.
 	if r.Method != http.MethodPost {
 		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
 		return
@@ -98,18 +94,15 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Verifies email eligibility and normalizes it for registration purposes.
 	if EmailHandler(w, &payload) {
 		return
 	}
 
-	// Checks username availability to prevent duplicates.
 	usernameRow := db.QueryRow(db.CheckUsernameAvailability, payload.Username)
 	if middleware.ValidateUserAvailability(w, usernameRow, &payload) {
 		return
 	}
 
-	// Secures sensitive credentials before persistence.
 	passwdHash, err := middleware.HashPassword(w, payload.Password)
 	if err != nil {
 		return
@@ -124,7 +117,6 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 	payload.Key = keyHash
 
-	// Persists the new user and responds with a confirmation of registration and grants JWT cookies with a token.
 	if err := middleware.RegisterUserIntoDB(&payload); err != nil {
 		log.Printf("RegisterUserIntoDB error: %v", err)
 		http.Error(w, "Failed to register user", http.StatusInternalServerError)
@@ -142,6 +134,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{"status": "registered"})
 }
 
+// SessionHandler checks if the current user has a valid session by verifying their JWT token.
 func SessionHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
