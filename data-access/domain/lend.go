@@ -9,3 +9,10 @@ type Lend struct {
 	MouseSerial string `json:"mouse_serial"`
 	ReturnDate  string `json:"return_date"`
 }
+
+// handlers.SendLendRequestHandler
+type CreateLend struct {
+	StudentID   int    `json:"student_id"`
+	SelectionID int    `json:"selection_id"`
+	ReturnDate  string `json:"return_date"`
+}
