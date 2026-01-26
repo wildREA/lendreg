@@ -2,28 +2,69 @@ package db
 
 import "database/sql"
 
-const ViewLends = `SELECT * FROM OWL_LENDREG.vLended`
+const ViewLends = `SELECT * FROM OWL_LENDREG.VLENDED`
+
+const ViewPeripherals = `SELECT * FROM OWL_LENDREG.VPERIPHERAL ORDER BY COMPUTER`
+
+const FindStudentsByName = `
+    SELECT STUDENT_ID, FULL_NAME
+    FROM OWL_LENDREG.VSTUDENTS
+    WHERE UPPER(FULL_NAME) LIKE '%' || UPPER(:1) || '%'
+    ORDER BY FULL_NAME
+    FETCH FIRST 10 ROWS ONLY
+`
 
 const FindUserByUsernameOrEmail = `
-	SELECT id, username, email, password, key
-	FROM OWL_LENDREG.Users
-	WHERE username = :1 OR email = :2
+	SELECT ID, USERNAME, EMAIL, PASSWORD, KEY
+	FROM OWL_LENDREG.USERS
+	WHERE USERNAME = :1 OR EMAIL = :2
+`
+
+const FindPeripheralsBySerial = `
+    SELECT SELECTION_ID, COMPUTER, SERIAL, MOUSE_SERIAL
+    FROM OWL_LENDREG.VPERIPHERAL
+    WHERE UPPER(SERIAL) LIKE '%' || UPPER(:1) || '%'
+    ORDER BY COMPUTER
+    FETCH FIRST 10 ROWS ONLY
+`
+
+const CheckStudentExists = `
+	SELECT COUNT(*)
+	FROM OWL_LENDREG.VSTUDENTS
+	WHERE STUDENT_ID = :1
+`
+
+const CheckExistingLend = `
+    SELECT COUNT(*)
+    FROM OWL_LENDREG.VLENDED
+    WHERE SERIAL = :1 OR MOUSE_SERIAL = :2
+`
+
+const CheckPeripheralExists = `
+    SELECT SELECTION_ID, COMPUTER, SERIAL, MOUSE_SERIAL
+    FROM OWL_LENDREG.VPERIPHERAL
+    WHERE SELECTION_ID = :1
 `
 
 const CheckUsernameAvailability = `
-	SELECT username
-	FROM OWL_LENDREG.Users
-	WHERE username = :1
+	SELECT USERNAME
+	FROM OWL_LENDREG.USERS
+	WHERE USERNAME = :1
 `
 
 const CheckIfEmailAlreadyRegistered = `
-	SELECT email
-	FROM OWL_LENDREG.Users
-	WHERE email = :1
+	SELECT EMAIL
+	FROM OWL_LENDREG.USERS
+	WHERE EMAIL = :1
+`
+
+const InsertLend = `
+	INSERT INTO OWL_LENDREG.LEND (STUDENT_ID, SELECTION_ID, LEND_EXPIRE)
+	VALUES (:1, :2, TO_DATE(:3, 'YYYY-MM-DD'))
 `
 
 const InsertUser = `
-	INSERT INTO OWL_LENDREG.Users (username, email, password, key)
+	INSERT INTO OWL_LENDREG.USERS (USERNAME, EMAIL, PASSWORD, KEY)
 	VALUES (:1, :2, :3, :4)
 `
 
