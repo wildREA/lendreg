@@ -1,25 +1,16 @@
 ---
+import NameDropdownCompact from './compacts/ComputerDropdownCompact.astro';
+import ComputerDropDownCompact from './compacts/ComputerDropdownCompact.astro';
 ---
 
 <div id="container" class="max-w-auto mx-auto min-h-screen flex items-center justify-center p-24">
 	<main class="w-full flex justify-center">
 		<section class="w-full flex justify-center">
-			<form id="login-form" class="w-full max-w-2xl border border-[#555555] bg-[#2A2A2A] text-[#C9C9C9]">
+			<form id="lend-form" class="w-full max-w-2xl border border-[#555555] bg-[#2A2A2A] text-[#C9C9C9]">
 				<div class="bg-[#212121] text-[#C9C9C9] px-4 py-3 border-b border-[#555555]">
 					<h2 class="text-lg font-semibold">Lend</h2>
 				</div>
 				<div class="p-4 space-y-4">
-					<div>
-						<label for="student_id" class="block text-sm mb-1">Student ID</label>
-						<input
-							autocomplete="off"
-							type="text"
-							id="student_id"
-							name="student_id"
-							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555]"
-							required
-						/>
-					</div>
 					<div>
 						<label for="name" class="block text-sm mb-1">Name</label>
 						<input
@@ -28,8 +19,10 @@
 							id="name"
 							name="name"
 							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555]"
+							placeholder="Start typing to search"
 							required
 						/>
+						<NameDropdownCompact />
 					</div>
 					<div>
 						<label for="serial" class="block text-sm mb-1">Serial</label>
@@ -39,8 +32,10 @@
 							id="serial"
 							name="serial"
 							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555]"
+							placeholder="Provide serial of computer"
 							required
 						/>
+						<ComputerDropDownCompact />
 					</div>
 					<div>
 						<label for="mouse_serial" class="block text-sm mb-1">Mouse (Serial)</label>
@@ -50,6 +45,7 @@
 							id="mouse_serial"
 							name="mouse_serial"
 							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555]"
+							placeholder="Provide serial of mouse"
 							required
 						/>
 					</div>
@@ -61,12 +57,15 @@
 							id="return_date"
 							name="return_date"
 							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555] cursor-pointer"
-							placeholder="Select date..."
+							placeholder="Select date"
 							readonly
 							required
 						/>
 					</div>
 					<div class="flex items-center justify-end gap-3 pt-2">
+						<button type="button" onclick="clearForm()" class="border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D]">
+							Clear
+						</button>
 						<a href="/" class="border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D]">
 							Cancel
 						</a>
@@ -81,9 +80,9 @@
 </div>
 
 <script>
-	import { sendLend } from "@lib/api";
+	import { sendLend, searchPeripherals } from "@lib/api";
 	import flatpickr from "flatpickr";
-	import "flatpickr/dist/flatpickr.min.css";
+	import "flatpickr/dist/themes/dark.css";
 
 	const today = new Date();
 	const maxDate = new Date();
@@ -94,32 +93,69 @@
 		minDate: today,
 		maxDate: maxDate,
 		dateFormat: "Y-m-d",
-		theme: "dark", // or create custom theme matching your colors
 		disableMobile: false
 	});
 
-	async function verifyParse(usernameOrEmail: string, password: string, key: string) {
-		try {
-			const res = await sendLend();
-			void res;
-			// if (res.ok) console.log("Authorization parsed.");
-		} catch (err) {
-			console.log('Denied false author.');
-		}
+	async function clearForm() {
+		const form = document.getElementById('lend-form') as HTMLFormElement | null;
+		if (form) form.reset();
 	}
 
 	// Handle request from form submission
 	async function handleSubmit(event: Event) {
-		event.preventDefault(); // Prevent URL encoding
+		event.preventDefault();
 		event.stopPropagation();
 
-		const usernameOrEmail = (document.getElementById('username_email') as HTMLInputElement).value;
-		const password = (document.getElementById('password') as HTMLInputElement).value;
-		const key = (document.getElementById('key')as HTMLInputElement).value;
+		const student_name = (document.getElementById('name') as HTMLInputElement).value;
+		const mouse_serial = (document.getElementById('mouse_serial') as HTMLInputElement).value;
+		const return_date = (document.getElementById('return_date') as HTMLInputElement).value;
 
-		await verifyParse(usernameOrEmail, password, key);
+		if (!selectedPeripheralId) {
+			alert("Please select a computer from the dropdown.");
+			return;
+		}
+		await sendLend(student_name, selectedPeripheralId, mouse_serial, new Date(return_date));
 	}
 
 	const form = document.getElementById('login-form');
 	if (form) form.addEventListener('submit', handleSubmit);
+
+	let selectedPeripheralId: string | null = null;
+	const computer_serial = (document.getElementById('serial') as HTMLInputElement);
+	const dropdown = (document.getElementById('computer-dropdown') as HTMLElement);
+
+	computer_serial.addEventListener('input', async (e) => {
+	    const value = computer_serial.value;
+	    if (value.length < 2) {
+	        dropdown.classList.add('hidden');
+	        dropdown.innerHTML = '';
+	        selectedPeripheralId = null;
+	        return;
+	    }
+	    const peripherals = await searchPeripherals(value);
+	    if (!peripherals.length) {
+	        dropdown.classList.add('hidden');
+	        dropdown.innerHTML = '';
+	        selectedPeripheralId = null;
+	        return;
+	    }
+	    dropdown.innerHTML = peripherals.map((p: { selection_id: string; serial: string; computer: string; }) =>
+	        `<div class="px-3 py-2 hover:bg-[#555555] cursor-pointer" data-id="${p.selection_id}" data-serial="${p.serial}">${p.computer} (${p.serial})</div>`
+	    ).join('');
+	    dropdown.classList.remove('hidden');
+	    [...dropdown.children].forEach(el => {
+	        el.addEventListener('click', () => {
+	            selectedPeripheralId = el.getAttribute('data-id');
+	            computer_serial.value = el.getAttribute('data-serial') || '';
+	            dropdown.classList.add('hidden');
+	        });
+	    });
+	});
+
+	// Hide dropdown when clicking outside
+	document.addEventListener('click', (e) => {
+	    if (e.target !== computer_serial && !dropdown.contains(e.target as Node)) {
+	        dropdown.classList.add('hidden');
+	    }
+	});
 </script>
