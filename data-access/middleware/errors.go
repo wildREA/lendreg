@@ -4,6 +4,7 @@ import (
 	models "data-access/domain"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"strconv"
@@ -80,9 +81,22 @@ func CheckInternalServerStatus(w http.ResponseWriter, err error) bool {
 	return false
 }
 
+/*
+type Lend struct {
+	StudentID   int       `json:"student_id"`
+	SelectionID int       `json:"selection_id"`
+	FullName    string    `json:"student_name"`
+	Computer    string    `json:"computer"`
+	Serial      string    `json:"computer_serial"`
+	ReturnDate  time.Time `json:"return_date"`
+}
+*/
+
 // ValidateLendQueryScan ensures lend query results are usable and reports a server error if they're not.
 func ValidateLendQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Lend) bool {
-	if scanErr := rows.Scan(&p.StudentID, &p.SelectionID, &p.FullName, &p.Computer, &p.Serial, &p.ReturnDate); scanErr != nil {
+	if scanErr := rows.Scan(&p.StudentID, &p.SelectionID, &p.FullName, &p.Computer, &p.Serial, &p.MouseSerial, &p.ReturnDate); scanErr != nil {
+		fmt.Printf("StudentID: %d, SelectionID: %d, FullName: %s, Computer: %s, Serial: %s, ReturnDate: %v\n",
+			p.StudentID, p.SelectionID, p.FullName, p.Computer, p.Serial, p.ReturnDate)
 		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
 		return true
 	}

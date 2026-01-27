@@ -13,35 +13,46 @@ import (
 // GetLendsRequestHandler provides data of lends from the database in JSON format.
 func GetLendsRequestHandler(w http.ResponseWriter, r *http.Request) {
 	if middleware.DebugFetch(w, r) {
+		fmt.Printf("DebugFetch: request intercepted\n")
 		return
 	}
+	fmt.Printf("DebugFetch: passed\n")
 
 	if !middleware.VerifyIsGetMethod(w, r) {
+		fmt.Printf("VerifyIsGetMethod: failed\n")
 		return
 	}
+	fmt.Printf("VerifyIsGetMethod: passed\n")
 
 	rows, err := db.Query(db.ViewLends)
 	if middleware.CheckInternalServerStatus(w, err) {
+		fmt.Printf("db.Query: failed with error: %v\n", err)
 		return
 	}
+	fmt.Printf("db.Query: passed\n")
 	defer rows.Close()
 
 	lends := []domain.Lend{}
 	for rows.Next() {
 		var p domain.Lend
 		if middleware.ValidateLendQueryScan(w, rows, &p) {
+			fmt.Printf("ValidateLendQueryScan: failed\n")
 			return
 		}
+		fmt.Printf("ValidateLendQueryScan: passed for lend: %+v\n", p)
 		lends = append(lends, p)
 	}
 
 	if middleware.VerifyRowsQueried(w, rows) {
+		fmt.Printf("VerifyRowsQueried: failed\n")
 		return
 	}
+	fmt.Printf("VerifyRowsQueried: passed\n")
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(lends)
+	fmt.Printf("Response: lends encoded and sent\n")
 }
 
 // SendLendRequestHandler creates a new lend record for a student borrowing a peripheral device.
