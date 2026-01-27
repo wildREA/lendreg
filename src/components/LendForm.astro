@@ -45,7 +45,7 @@ import ComputerDropDownCompact from './compacts/ComputerDropdownCompact.astro';
 							id="return_date"
 							name="return_date"
 							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555] cursor-pointer"
-							placeholder="Select date"
+							placeholder="Select date and time"
 							readonly
 							required
 						/>
@@ -72,38 +72,48 @@ import ComputerDropDownCompact from './compacts/ComputerDropdownCompact.astro';
 	import flatpickr from "flatpickr";
 	import "flatpickr/dist/themes/dark.css";
 
-	async function verifyParse(student_name: string, computer_serial: string, return_date: Date) {
-		try {
-			const res = await sendLend(student_name, computer_serial, return_date);
-			if (res.ok) console.log(`Lent to ${student_name}:${computer_serial} (${return_date}).`);
-		} catch (err) {
-			console.log('Denied false author.');
-		}
-	}
+    let selectedDate: Date = new Date(); // Default to today
 
-	const today = new Date();
-	const maxDate = new Date();
-	maxDate.setDate(today.getDate() + 90);
+    const today = new Date();
+    const maxDate = new Date();
+    maxDate.setDate(today.getDate() + 90);
 
-	// Initialize date picker
-	flatpickr("#return_date", {
-		minDate: today,
-		maxDate: maxDate,
-		dateFormat: "d-m-Y",
-		disableMobile: false
-	});
+    flatpickr("#return_date", {
+        enableTime: true,
+        time_24hr: true,
+        minDate: today,
+        maxDate: maxDate,
+        dateFormat: "Y-m-d H:i:S",
+        disableMobile: false,
+        defaultDate: new Date(today.getTime() + 24 * 60 * 60 * 1000),  // day + 86400000s = 2d
+        onChange: function(selectedDates) {
+            if (!selectedDates[0]) {
+                alert("Return date is required.");
+                return;
+            }
+            selectedDate = selectedDates[0];
+        }
+    });
 
-	// Handle request from form submission
-	async function handleSubmit(event: Event) {
-		event.preventDefault();
-		event.stopPropagation();
+    async function verifyParse(student_name: string, computer_serial: string, return_date: Date) {
+        const res = await sendLend(student_name, computer_serial, return_date);
+        if (res.ok) console.log(`Lent to ${student_name}:${computer_serial} (${return_date}).`);
+    }
 
-		const student_name = (document.getElementById('name') as HTMLInputElement).value;
-		const computer_serial = (document.getElementById('serial') as HTMLInputElement).value;
-		const return_date = (document.getElementById('return_date') as HTMLInputElement).value;
+    async function handleSubmit(event: Event) {
+        event.preventDefault();
+        event.stopPropagation();
 
-		await verifyParse(student_name, computer_serial, new Date(return_date));
-	}
+        const student_name = (document.getElementById('name') as HTMLInputElement).value;
+        const computer_serial = (document.getElementById('serial') as HTMLInputElement).value;
+
+        if (!selectedDate) {
+            alert("Return date is required.");
+            return;
+        }
+
+        await verifyParse(student_name, computer_serial, selectedDate);
+    }
 
 	const form = document.getElementById('lend-form');
 	if (form) form.addEventListener('submit', handleSubmit);
