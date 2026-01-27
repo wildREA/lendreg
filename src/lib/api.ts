@@ -6,8 +6,6 @@ export async function searchPeripherals(query: string) {
     return res.json();
 }
 
-
-
 export async function getLends() {
     const res = await fetch(apiURL + '/lends');
     if (!res.ok) throw new Error("Failed to retrieve lends.");
