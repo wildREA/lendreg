@@ -2,6 +2,8 @@ package handlers
 
 // SearchStudentsRequestHandler provides data of students from the database in JSON format.
 // func SearchStudentsRequestHandler(w http.ResponseWriter, r *http.Request) {
+// middleware.DebugFetch(w, r)
+
 // 	middleware.VerifyIsGetMethod(w, r)
 
 // 	query := r.URL.Query().Get("q")

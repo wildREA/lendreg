@@ -12,7 +12,13 @@ import (
 
 // GetLendsRequestHandler provides data of lends from the database in JSON format.
 func GetLendsRequestHandler(w http.ResponseWriter, r *http.Request) {
-	middleware.VerifyIsGetMethod(w, r)
+	if middleware.DebugFetch(w, r) {
+		return
+	}
+
+	if !middleware.VerifyIsGetMethod(w, r) {
+		return
+	}
 
 	rows, err := db.Query(db.ViewLends)
 	if middleware.CheckInternalServerStatus(w, err) {
@@ -40,7 +46,13 @@ func GetLendsRequestHandler(w http.ResponseWriter, r *http.Request) {
 
 // SendLendRequestHandler creates a new lend record for a student borrowing a peripheral device.
 func SendLendRequestHandler(w http.ResponseWriter, r *http.Request) {
-	middleware.VerifyIsPostMethod(w, r)
+	if middleware.DebugFetch(w, r) {
+		return
+	}
+
+	if !middleware.VerifyIsPostMethod(w, r) {
+		return
+	}
 
 	var payload domain.Lend
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {

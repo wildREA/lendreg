@@ -31,8 +31,11 @@ func EmailHandler(w http.ResponseWriter, p *domain.RegisterRequest) bool {
 
 // LoginHandler handles all logons from the '/api/login' API.
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+	if middleware.DebugFetch(w, r) {
+		return
+	}
+
+	if !middleware.VerifyIsPostMethod(w, r) {
 		return
 	}
 
@@ -72,8 +75,11 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
 // LogoutHandler terminates the user's current session by clearing their authentication token.
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+	if middleware.DebugFetch(w, r) {
+		return
+	}
+
+	if !middleware.VerifyIsPostMethod(w, r) {
 		return
 	}
 
@@ -83,8 +89,11 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 
 // RegisterHandler handles all registrations from the '/api/register' API.
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+	if middleware.DebugFetch(w, r) {
+		return
+	}
+
+	if !middleware.VerifyIsPostMethod(w, r) {
 		return
 	}
 
@@ -136,8 +145,11 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 // SessionHandler checks if the current user has a valid session by verifying their JWT token.
 func SessionHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+	if middleware.DebugFetch(w, r) {
+		return
+	}
+
+	if !middleware.VerifyIsGetMethod(w, r) {
 		return
 	}
 

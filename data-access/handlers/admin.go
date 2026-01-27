@@ -7,5 +7,11 @@ import (
 
 // AdminHandler verifies the processed request to the admin endpoint is of method POST.
 func AdminHandler(w http.ResponseWriter, r *http.Request) {
-	middleware.VerifyIsPostMethod(w, r)
+	if middleware.DebugFetch(w, r) {
+		return
+	}
+
+	if !middleware.VerifyIsPostMethod(w, r) {
+		return
+	}
 }

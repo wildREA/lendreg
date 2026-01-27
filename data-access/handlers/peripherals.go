@@ -3,6 +3,8 @@ package handlers
 // SearchPeripheralsRequestHandler handles GET requests to search for peripherals by serial number.
 // It expects a query parameter 'q' containing the search term and returns matching peripherals as JSON.
 // func SearchPeripheralsRequestHandler(w http.ResponseWriter, r *http.Request) {
+// middleware.DebugFetch(w, r)
+
 // 	middleware.VerifyIsGetMethod(w, r)
 
 // 	query := r.URL.Query().Get("q")

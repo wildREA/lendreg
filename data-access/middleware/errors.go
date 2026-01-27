@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	models "data-access/domain"
 	"database/sql"
 	"encoding/json"
 	"log"
@@ -9,8 +10,8 @@ import (
 	"time"
 )
 
-// Checks if a handler has failed upon fetch with stated reason
-func DebugFetch(w http.ResponseWriter, r *http.Request) {
+// Helper to DebugFetch() to retrieve API failure as data
+func GetFetchStatusAndResponse(r *http.Request) (int, map[string]interface{}) {
 	reason := r.URL.Query().Get("reason")
 	if reason == "" {
 		reason = "Unknown error"
@@ -31,25 +32,42 @@ func DebugFetch(w http.ResponseWriter, r *http.Request) {
 		"timestamp": time.Now().Format(time.RFC3339),
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(resp)
+	return status, resp
+}
+
+// Checks if a handler has failed upon fetch with stated reason and returns for reusability
+func DebugFetch(w http.ResponseWriter, r *http.Request) bool {
+	if r.URL.Query().Get("debug") == "1" {
+		status, resp := GetFetchStatusAndResponse(r)
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(status)
+		_ = json.NewEncoder(w).Encode(resp)
+
+		return true
+	}
+
+	return false
 }
 
 // Ensures the request is a GET.
-func VerifyIsGetMethod(w http.ResponseWriter, r *http.Request) {
+func VerifyIsGetMethod(w http.ResponseWriter, r *http.Request) bool {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
-		return
+		return false
 	}
+
+	return true
 }
 
 // Ensures the request is a POST.
-func VerifyIsPostMethod(w http.ResponseWriter, r *http.Request) {
+func VerifyIsPostMethod(w http.ResponseWriter, r *http.Request) bool {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
-		return
+		return false
 	}
+
+	return true
 }
 
 // CheckInternalServerStatus returns true and writes a 500 response when a database operation fails unexpectedly.
