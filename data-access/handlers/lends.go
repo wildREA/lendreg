@@ -6,6 +6,7 @@ import (
 	"data-access/middleware"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 )
 
@@ -47,8 +48,7 @@ func SendLendRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var peripheral domain.Peripheral
-	row := db.QueryRow(db.CheckExistingLend, peripheral.Serial, peripheral.MouseSerial)
+	row := db.QueryRow(db.CheckExistingLend, payload.Serial)
 	count, hadError := middleware.ScanCount(w, row)
 	if hadError {
 		return
@@ -83,12 +83,13 @@ func SendLendRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	oracleDate := payload.ReturnDate.Format("2006-01-02 15:04:05.000")
+	fmt.Printf("studentId: %d, selectionId: %d, serial: %s, count: %d\n", studentId, selectionId, payload.Serial, count)
+	// oracleDate := payload.ReturnDate.Format("2006-01-02 15:04:05.000")
 
-	_, err := db.Exec(db.InsertLend, studentId, selectionId, oracleDate)
-	if middleware.CheckInternalServerStatus(w, err) {
-		return
-	}
+	// _, err := db.Exec(db.InsertLend, studentId, selectionId, oracleDate)
+	// if middleware.CheckInternalServerStatus(w, err) {
+	// 	return
+	// }
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
