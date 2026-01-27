@@ -21,8 +21,8 @@ func logRequest(next http.HandlerFunc) http.HandlerFunc {
 func main() {
 	db.Connect()
 
-	http.HandleFunc("/api/student/search", logRequest(middleware.CORS(handlers.SearchStudentsRequestHandler)))
-	http.HandleFunc("/api/peripherals/search", logRequest(middleware.CORS(handlers.SearchPeripheralsRequestHandler)))
+	// http.HandleFunc("/api/student/search", logRequest(middleware.CORS(handlers.SearchStudentsRequestHandler)))
+	// http.HandleFunc("/api/peripherals/search", logRequest(middleware.CORS(handlers.SearchPeripheralsRequestHandler)))
 	http.HandleFunc("/api/lends", logRequest(middleware.CORS(handlers.GetLendsRequestHandler)))
 	http.HandleFunc("/api/lend", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.SendLendRequestHandler))))
 	http.HandleFunc("/api/login", logRequest(middleware.CORS(handlers.LoginHandler)))

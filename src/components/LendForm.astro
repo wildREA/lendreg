@@ -38,18 +38,6 @@ import ComputerDropDownCompact from './compacts/ComputerDropdownCompact.astro';
 						<ComputerDropDownCompact />
 					</div>
 					<div>
-						<label for="mouse_serial" class="block text-sm mb-1">Mouse (Serial)</label>
-						<input
-							autocomplete="off"
-							type="text"
-							id="mouse_serial"
-							name="mouse_serial"
-							class="w-full bg-[#1D1D1D] border border-[#555555] text-[#C9C9C9] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#555555]"
-							placeholder="Provide serial of mouse"
-							required
-						/>
-					</div>
-					<div>
 						<label for="return_date" class="block text-sm mb-1">Return Date</label>
 						<input
 							autocomplete="off"
@@ -80,14 +68,14 @@ import ComputerDropDownCompact from './compacts/ComputerDropdownCompact.astro';
 </div>
 
 <script>
-	import { sendLend, searchPeripherals } from "@lib/api";
+	import { sendLend } from "@lib/api";
 	import flatpickr from "flatpickr";
 	import "flatpickr/dist/themes/dark.css";
 
-	async function verifyParse(student_name: string, computer_serial: string, mouse_serial: string, return_date: Date) {
+	async function verifyParse(student_name: string, computer_serial: string, return_date: Date) {
 		try {
-			const res = await sendLend(student_name, computer_serial, mouse_serial, return_date);
-			if (res.ok) console.log(`Lent to ${student_name}:${computer_serial}.`);
+			const res = await sendLend(student_name, computer_serial, return_date);
+			if (res.ok) console.log(`Lent to ${student_name}:${computer_serial} (${return_date}).`);
 		} catch (err) {
 			console.log('Denied false author.');
 		}
@@ -112,10 +100,9 @@ import ComputerDropDownCompact from './compacts/ComputerDropdownCompact.astro';
 
 		const student_name = (document.getElementById('name') as HTMLInputElement).value;
 		const computer_serial = (document.getElementById('serial') as HTMLInputElement).value;
-		const mouse_serial = (document.getElementById('mouse_serial') as HTMLInputElement).value;
 		const return_date = (document.getElementById('return_date') as HTMLInputElement).value;
 
-		await verifyParse(student_name, computer_serial, mouse_serial, new Date(return_date));
+		await verifyParse(student_name, computer_serial, new Date(return_date));
 	}
 
 	const form = document.getElementById('lend-form');

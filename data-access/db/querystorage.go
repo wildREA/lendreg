@@ -4,7 +4,11 @@ import "database/sql"
 
 const ViewLends = `SELECT * FROM OWL_LENDREG.VLENDED`
 
-const ViewPeripherals = `SELECT * FROM OWL_LENDREG.VPERIPHERAL ORDER BY COMPUTER`
+// const ViewPeripherals = `SELECT * FROM OWL_LENDREG.VPERIPHERAL ORDER BY COMPUTER`
+
+const SelectionIdFromSerial = `SELECT SELECTION_ID FROM OWL_LENDREG.VPERIPHERAL WHERE SERIAL = :1`
+
+const StudentIdFromName = `SELECT STUDENT_ID FROM OWL_LENDREG.VSTUDENTS WHERE FULL_NAME = :1`
 
 const FindStudentsByName = `
     SELECT STUDENT_ID, FULL_NAME
@@ -60,7 +64,7 @@ const CheckIfEmailAlreadyRegistered = `
 
 const InsertLend = `
 	INSERT INTO OWL_LENDREG.LEND (STUDENT_ID, SELECTION_ID, LEND_EXPIRE)
-	VALUES (:1, :2, TO_DATE(:3, 'YYYY-MM-DD'))
+	VALUES (:1, :2, TO_DATE(:3, 'DD-MM-YYYY'))
 `
 
 const InsertUser = `
