@@ -35,7 +35,7 @@ func CheckInternalServerStatus(w http.ResponseWriter, err error) bool {
 
 // ValidateLendQueryScan ensures lend query results are usable and reports a server error if they're not.
 func ValidateLendQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Lend) bool {
-	if scanErr := rows.Scan(&p.StudentID, &p.FullName, &p.Computer, &p.Serial, &p.MouseSerial, &p.ReturnDate); scanErr != nil {
+	if scanErr := rows.Scan(&p.StudentID, &p.SelectionID, &p.FullName, &p.Computer, &p.Serial, &p.MouseSerial, &p.ReturnDate); scanErr != nil {
 		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
 		return true
 	}
