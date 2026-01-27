@@ -1,11 +1,40 @@
 package middleware
 
 import (
-	models "data-access/domain"
 	"database/sql"
+	"encoding/json"
 	"log"
 	"net/http"
+	"strconv"
+	"time"
 )
+
+// Checks if a handler has failed upon fetch with stated reason
+func DebugFetch(w http.ResponseWriter, r *http.Request) {
+	reason := r.URL.Query().Get("reason")
+	if reason == "" {
+		reason = "Unknown error"
+	}
+
+	status := http.StatusInternalServerError
+	if code := r.URL.Query().Get("status"); code != "" {
+		if parsed, err := strconv.Atoi(code); err == nil && parsed >= 400 && parsed < 600 {
+			status = parsed
+		}
+	}
+
+	resp := map[string]interface{}{
+		"error":     "Fetch failed",
+		"reason":    reason,
+		"path":      r.URL.Path,
+		"method":    r.Method,
+		"timestamp": time.Now().Format(time.RFC3339),
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(resp)
+}
 
 // Ensures the request is a GET.
 func VerifyIsGetMethod(w http.ResponseWriter, r *http.Request) {
@@ -35,7 +64,7 @@ func CheckInternalServerStatus(w http.ResponseWriter, err error) bool {
 
 // ValidateLendQueryScan ensures lend query results are usable and reports a server error if they're not.
 func ValidateLendQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Lend) bool {
-	if scanErr := rows.Scan(&p.StudentID, &p.SelectionID, &p.FullName, &p.Computer, &p.Serial, &p.MouseSerial, &p.ReturnDate); scanErr != nil {
+	if scanErr := rows.Scan(&p.StudentID, &p.SelectionID, &p.FullName, &p.Computer, &p.Serial, &p.ReturnDate); scanErr != nil {
 		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
 		return true
 	}
@@ -44,14 +73,14 @@ func ValidateLendQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Lend
 }
 
 // ValidateStudents ensures students query results are usable and reports a server error if they're not
-func ValidateStudentsQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Student) bool {
-	if scanErr := rows.Scan(&p.ID, &p.FullName); scanErr != nil {
-		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
-		return true
-	}
+// func ValidateStudentsQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Student) bool {
+// 	if scanErr := rows.Scan(&p.ID, &p.FullName); scanErr != nil {
+// 		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
+// 		return true
+// 	}
 
-	return false
-}
+// 	return false
+// }
 
 // ValidateUserQueryScan validates a user lookup and translates "not found" into an auth error for login flows.
 func ValidateUserQueryScan(w http.ResponseWriter, row *sql.Row, u *models.UserAuth) bool {
