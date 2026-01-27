@@ -2,13 +2,11 @@ package db
 
 import "database/sql"
 
-const ViewLends = `SELECT * FROM OWL_LENDREG.VLENDED`
-
-// const ViewPeripherals = `SELECT * FROM OWL_LENDREG.VPERIPHERAL ORDER BY COMPUTER`
-
-const SelectionIdFromSerial = `SELECT SELECTION_ID FROM OWL_LENDREG.VPERIPHERAL WHERE SERIAL = :1`
+const ViewLends = `SELECT * FROM OWL_LENDREG.VLENT`
 
 const StudentIdFromName = `SELECT STUDENT_ID FROM OWL_LENDREG.VSTUDENTS WHERE FULL_NAME = :1`
+
+const SelectionIdFromSerial = `SELECT SELECTION_ID FROM OWL_LENDREG.VPERIPHERAL WHERE SERIAL = :1`
 
 const FindStudentsByName = `
     SELECT STUDENT_ID, FULL_NAME
@@ -32,22 +30,10 @@ const FindPeripheralsBySerial = `
     FETCH FIRST 10 ROWS ONLY
 `
 
-const CheckStudentExists = `
-	SELECT COUNT(*)
-	FROM OWL_LENDREG.VSTUDENTS
-	WHERE STUDENT_ID = :1
-`
-
 const CheckExistingLend = `
-    SELECT COUNT(*)
-    FROM OWL_LENDREG.VLENDED
-    WHERE SERIAL = :1 OR MOUSE_SERIAL = :2
-`
-
-const CheckPeripheralExists = `
-    SELECT SELECTION_ID, COMPUTER, SERIAL, MOUSE_SERIAL
-    FROM OWL_LENDREG.VPERIPHERAL
-    WHERE SELECTION_ID = :1
+	SELECT COUNT(*)
+	FROM OWL_LENDREG.VLENT
+	WHERE SERIAL = :1
 `
 
 const CheckUsernameAvailability = `
@@ -64,7 +50,7 @@ const CheckIfEmailAlreadyRegistered = `
 
 const InsertLend = `
 	INSERT INTO OWL_LENDREG.LEND (STUDENT_ID, SELECTION_ID, LEND_EXPIRE)
-	VALUES (:1, :2, TO_DATE(:3, 'DD-MM-YYYY'))
+    VALUES (:1, :2, TO_TIMESTAMP(:3, 'YYYY-MM-DD HH24:MI:SS.FF3'))
 `
 
 const InsertUser = `

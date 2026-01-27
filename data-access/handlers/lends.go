@@ -6,7 +6,6 @@ import (
 	"data-access/middleware"
 	"database/sql"
 	"encoding/json"
-	"fmt"
 	"net/http"
 )
 
@@ -48,41 +47,20 @@ func SendLendRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// row := db.QueryRow(db.CheckStudentExists, payload.StudentID)
-	// count, hadError := middleware.ScanCount(w, row)
-	// if hadError {
-	// 	return
-	// }
-	// if count == 0 {
-	// 	http.Error(w, "Student does not exist", http.StatusNotFound)
-	// 	return
-	// }
-
-	// var peripheral domain.Peripheral
-	// row := db.QueryRow(db.CheckPeripheralExists, payload.SelectionID)
-	// if err := row.Scan(&peripheral.SelectionID, &peripheral.Computer, &peripheral.Serial); err != nil {
-	// 	if err == sql.ErrNoRows {
-	// 		http.Error(w, "Peripheral does not exist", http.StatusNotFound)
-	// 		return
-	// 	}
-	// 	http.Error(w, err.Error(), http.StatusInternalServerError)
-	// 	return
-	// }
-
-	// row = db.QueryRow(db.CheckExistingLend, peripheral.Serial, peripheral.MouseSerial)
-	// count, hadError = middleware.ScanCount(w, row)
-	// if hadError {
-	// 	return
-	// }
-	// if count > 0 {
-	// 	http.Error(w, "Peripheral already lent out", http.StatusConflict)
-	// 	return
-	// }
+	var peripheral domain.Peripheral
+	row := db.QueryRow(db.CheckExistingLend, peripheral.Serial, peripheral.MouseSerial)
+	count, hadError := middleware.ScanCount(w, row)
+	if hadError {
+		return
+	}
+	if count > 0 {
+		http.Error(w, "Peripheral already lent out", http.StatusConflict)
+		return
+	}
 
 	var studentId int
-	row := db.QueryRow(db.StudentIdFromName, payload.FullName)
+	row = db.QueryRow(db.StudentIdFromName, payload.FullName)
 	if err := row.Scan(&studentId); err != nil {
-		fmt.Printf("%d\n%s\n", studentId, payload.FullName)
 
 		if err == sql.ErrNoRows {
 			http.Error(w, "Student ID with full given name does not exist", http.StatusNotFound)
@@ -105,7 +83,9 @@ func SendLendRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := db.Exec(db.InsertLend, studentId, selectionId, payload.ReturnDate)
+	oracleDate := payload.ReturnDate.Format("2006-01-02 15:04:05.000")
+
+	_, err := db.Exec(db.InsertLend, studentId, selectionId, oracleDate)
 	if middleware.CheckInternalServerStatus(w, err) {
 		return
 	}
