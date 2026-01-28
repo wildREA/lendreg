@@ -1,7 +1,5 @@
 const apiURL = "http://localhost:8080/api"
 
-export async function markAsDelivered() {
-}
 
 export async function getLends() {
     const res = await fetch(apiURL + '/lends');
@@ -9,7 +7,27 @@ export async function getLends() {
     return res.json();
 }
 
-export async function sendLend(student_name: string, computer_serial: string, return_date: Date) {
+// getSession is used by Wachete to monitor page loads
+export async function getSession(cookieHeader?: string | null) {
+    const options: RequestInit = {
+        method: 'GET',
+    };
+    
+    options.headers = cookieHeader ? { cookie: cookieHeader } : undefined;
+    options.credentials = cookieHeader ? undefined : 'include';
+    
+    const res = await fetch(apiURL + `/session`, options);
+    if (!res.ok) return { authenticated: false };
+    return res.json();
+}
+
+export async function postDeleteRecord(student_id: Int32Array, selection_id: Int32Array, expire_date: Date, return_date: Date) {
+}
+
+export async function postReturnDate(student_id: Int32Array, selection_id: Int32Array, expire_date: Date) {
+}
+
+export async function postLend(student_name: string, computer_serial: string, return_date: Date) {
     const res = await fetch(apiURL + `/lend`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', },
@@ -18,20 +36,6 @@ export async function sendLend(student_name: string, computer_serial: string, re
     });
     if (!res.ok) throw new Error("Failed to create lend.");
     return res;
-}
-
-// getSession is used by Wachete to monitor page loads
-export async function getSession(cookieHeader?: string | null) {
-    const options: RequestInit = {
-        method: 'GET',
-    };
-
-    options.headers = cookieHeader ? { cookie: cookieHeader } : undefined;
-    options.credentials = cookieHeader ? undefined : 'include';
-
-    const res = await fetch(apiURL + `/session`, options);
-    if (!res.ok) return { authenticated: false };
-    return res.json();
 }
 
 export async function postLogin(usernameOrEmail: string, password: string, key: string) {

@@ -68,7 +68,7 @@ import ComputerDropDownCompact from "./compacts/ComputerDropdownCompact.astro";
 </div>
 
 <script>
-	import { sendLend } from "@lib/api";
+	import { postLend } from "@lib/api";
 	import flatpickr from "flatpickr";
 	import "flatpickr/dist/themes/dark.css";
 
@@ -97,7 +97,7 @@ import ComputerDropDownCompact from "./compacts/ComputerDropdownCompact.astro";
     });
 
     async function verifyParse(student_name: string, computer_serial: string, return_date: Date) {
-        const res = await sendLend(student_name, computer_serial, return_date);
+        const res = await postLend(student_name, computer_serial, return_date);
         if (res.ok) console.log(`Lent to ${student_name}:${computer_serial} (${return_date}).`);
     }
 
