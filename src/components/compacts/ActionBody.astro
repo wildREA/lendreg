@@ -1,8 +1,15 @@
 ---
+import { shouldShowSpecificActionLabel } from "@lib/states";
+import { deleteConfirmationPopup } from "@lib/utility";
+
+const session = Astro.locals.session;
+const pathname = Astro.url.pathname;
+
+const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session);
 ---
 
 <td class="border border-[#555555] p-2">
     <button type="submit" class="border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D]">
-        Redelivered
+        {showSpecificActionLabel ? "Delete" : "Redelivered"}
     </button>
 </td>

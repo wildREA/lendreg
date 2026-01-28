@@ -8,6 +8,10 @@ export function isAuthenticated(session: SessionShape | null | undefined) {
     return !!session?.authenticated;
 }
 
+export function shouldShowSpecificActionLabel(pathname: string, session: SessionShape | null | undefined) {
+    return isAuthenticated(session) && pathname === ROUTES.RETURN  // Label ? Default : Specific
+}
+
 export function shouldShowAction(pathname: string, session: SessionShape | null | undefined) {
     return isAuthenticated(session) && pathname === ROUTES.HOME || pathname === ROUTES.RETURN;
 }

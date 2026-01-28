@@ -12,7 +12,8 @@
     "@astrojs/node": "^9.5.2",
     "@tailwindcss/postcss": "^4.1.18",
     "astro": "^5.16.9",
-    "flatpickr": "^4.6.13"
+    "flatpickr": "^4.6.13",
+    "sweetalert2": "^11.26.17"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.23",
