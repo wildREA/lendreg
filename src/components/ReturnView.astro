@@ -1,8 +1,8 @@
 ---
 import ActionHead from "./compacts/ActionHead.astro";
 import ActionBody from "./compacts/ActionBody.astro";
-import { shouldShowAction } from "../lib/states";
-import { getLends } from '../lib/api.ts';
+import { shouldShowAction } from "@lib/states";
+import { getLends } from '@lib/api.ts';
 
 const lends = await getLends();
 
