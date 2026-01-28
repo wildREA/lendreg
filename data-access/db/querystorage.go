@@ -34,9 +34,11 @@ const FindPeripheralsBySerial = `
 `
 
 const CheckExistingLend = `
-	SELECT COUNT(*)
-	FROM OWL_LENDREG.VLENT
-	WHERE SERIAL = :1
+	SELECT 1
+	FROM OWL_LENDREG.LEND
+	WHERE STUDENT_ID = :1
+	AND SELECTION_ID = :2
+	AND RETURN_DATE IS NULL
 `
 
 const CheckUsernameAvailability = `

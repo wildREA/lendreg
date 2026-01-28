@@ -20,14 +20,18 @@ import background from '../assets/background.svg';
 						<th class="border border-[#555555] p-2 text-left">Return By</th>
 					</tr>
 				</thead>
+				<!-- {/* Print in frontend for debugging values */}
+				<pre class="text-xs text-gray-400 bg-gray-900 p-2 overflow-x-auto">
+					{JSON.stringify(lends, null, 2)}
+				</pre> -->
 				<tbody class="bg-[#2A2A2A] text-[#C9C9C9]">
 					{lends.map((p: any) => (  // Model mapping from struct <-- lend.go
 						<tr> <!-- Rows -->
 							<td class="border border-[#555555] p-2">{p.student_id}</td>
-							<td class="border border-[#555555] p-2">{p.selection}</td>
-							<td class="border border-[#555555] p-2">{p.full_name}</td>
+							<td class="border border-[#555555] p-2">{p.selection_id}</td>
+							<td class="border border-[#555555] p-2">{p.student_name}</td>
 							<td class="border border-[#555555] p-2">{p.computer}</td>
-							<td class="border border-[#555555] p-2">{p.serial}</td>
+							<td class="border border-[#555555] p-2">{p.computer_serial}</td>
 							<td class="border border-[#555555] p-2">{p.mouse_serial}</td>
 							<td class="border border-[#555555] p-2">{p.return_date}</td>
 						</tr>

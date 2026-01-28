@@ -4,7 +4,6 @@ import (
 	models "data-access/domain"
 	"database/sql"
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
 	"strconv"
@@ -95,8 +94,8 @@ type Lend struct {
 // ValidateLendQueryScan ensures lend query results are usable and reports a server error if they're not.
 func ValidateLendQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Lend) bool {
 	if scanErr := rows.Scan(&p.StudentID, &p.SelectionID, &p.FullName, &p.Computer, &p.Serial, &p.MouseSerial, &p.ReturnDate); scanErr != nil {
-		fmt.Printf("StudentID: %d, SelectionID: %d, FullName: %s, Computer: %s, Serial: %s, ReturnDate: %v\n",
-			p.StudentID, p.SelectionID, p.FullName, p.Computer, p.Serial, p.ReturnDate)
+		// fmt.Printf("StudentID: %d, SelectionID: %d, FullName: %s, Computer: %s, Serial: %s, ReturnDate: %v\n",
+		// 	p.StudentID, p.SelectionID, p.FullName, p.Computer, p.Serial, p.ReturnDate)
 		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
 		return true
 	}
@@ -234,18 +233,16 @@ func CheckLendConflict(w http.ResponseWriter, row *sql.Row) (bool, bool) {
 	return count > 0, false // Return (hasConflict, hadError)
 }
 
-// ScanCount scans a COUNT(*) query result.
-func ScanCount(w http.ResponseWriter, row *sql.Row) (int, bool) {
-	var count int
-	if err := row.Scan(&count); err != nil {
+// ScanExistence checks if a row exists.
+func ScanExistence(w http.ResponseWriter, row *sql.Row) (bool, bool) {
+	var exists int
+	if err := row.Scan(&exists); err != nil {
 		if err == sql.ErrNoRows {
-			return 0, false // No rows means count is 0
+			return false, false // No row means not found, no error
 		}
-
-		log.Printf("ScanCount DB error: %v", err)
+		log.Printf("ScanExistence DB error: %v", err)
 		http.Error(w, "DB error", http.StatusInternalServerError)
-		return 0, true // Return true for "had error"
+		return false, true // Not found, had error
 	}
-
-	return count, false // Return (count, hadError)
+	return true, false // Found, no error
 }
