@@ -8,18 +8,26 @@ export function isAuthenticated(session: SessionShape | null | undefined) {
     return !!session?.authenticated;
 }
 
-export function shouldShowAdmin(authenticated: boolean) {
-    return authenticated;
+export function shouldShowReturns(session: SessionShape | null | undefined) {
+    return isAuthenticated(session);
 }
 
-export function shouldShowLogout(authenticated: boolean) {
-    return authenticated;
+export function shouldShowAction(pathname: string, session: SessionShape | null | undefined) {
+    return isAuthenticated(session) && pathname === ROUTES.HOME;
 }
 
-export function shouldShowLogin(pathname: string, authenticated: boolean) {
-    return !authenticated && pathname !== ROUTES.LOGIN;
+export function shouldShowAdmin(session: SessionShape | null | undefined) {
+    return isAuthenticated(session);
 }
 
-export function shouldShowRegister(pathname: string, authenticated: boolean) {
-    return !authenticated && pathname === ROUTES.LOGIN;
+export function shouldShowLogout(session: SessionShape | null | undefined) {
+    return isAuthenticated(session);
+}
+
+export function shouldShowLogin(pathname: string, session: SessionShape | null | undefined) {
+    return !isAuthenticated(session) && pathname !== ROUTES.LOGIN;
+}
+
+export function shouldShowRegister(pathname: string, session: SessionShape | null | undefined) {
+    return !isAuthenticated(session) && pathname === ROUTES.LOGIN;
 }

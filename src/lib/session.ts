@@ -2,24 +2,27 @@ import { getSession, postLogout } from "@lib/api";
 import { ROUTES } from "../config/navigation";
 import {
   isAuthenticated,
+  shouldShowReturns,
   shouldShowAdmin,
   shouldShowLogin,
   shouldShowLogout,
   shouldShowRegister,
 } from "./states";
 
-function applyAuthState(authenticated: boolean) {
+function applyAuthState(session: any) {
   const pathname = window.location.pathname;
 
-  console.log("applyAuthState called with:", { pathname, authenticated });
+  console.log("applyAuthState called with:", { pathname, session });
 
-  const showAdmin = shouldShowAdmin(authenticated);
-  const showLogin = shouldShowLogin(pathname, authenticated);
-  const showRegister = shouldShowRegister(pathname, authenticated);
-  const showLogout = shouldShowLogout(authenticated);
+  const showReturns = shouldShowReturns(session);
+  const showAdmin = shouldShowAdmin(session);
+  const showLogin = shouldShowLogin(pathname, session);
+  const showRegister = shouldShowRegister(pathname, session);
+  const showLogout = shouldShowLogout(session);
 
-  console.log("Visibility starter:", { showAdmin, showLogin, showRegister, showLogout });
+  console.log("Visibility starter:", { showReturns, showAdmin, showLogin, showRegister, showLogout });
 
+  document.querySelectorAll('[data-nav="returns"]').forEach((el) => el.classList.toggle("hidden", !showReturns));
   document.querySelectorAll('[data-nav="admin"]').forEach((el) => el.classList.toggle("hidden", !showAdmin));
   document.querySelectorAll('[data-nav="login"]').forEach((el) => el.classList.toggle("hidden", !showLogin));
   document.querySelectorAll('[data-nav="register"]').forEach((el) => el.classList.toggle("hidden", !showRegister));
@@ -46,10 +49,8 @@ async function init() {
   if (!cached) sessionStorage.setItem("session", JSON.stringify(session));
   
   console.log("Session data:", session);
-  const authenticated = isAuthenticated(session);
-  console.log("Is authenticated:", authenticated);
 
-  applyAuthState(authenticated);
+  applyAuthState(session);
   wireLogout();
 }
 

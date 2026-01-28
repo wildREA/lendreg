@@ -3,6 +3,7 @@ import "../styles/navbar.css";
 import { ROUTES } from "../config/navigation";
 import {
     isAuthenticated,
+    shouldShowReturns,
     shouldShowAdmin,
     shouldShowLogin,
     shouldShowLogout,
@@ -11,13 +12,13 @@ import {
 import sessionStatusUrl from "../lib/session?url";
 
 const session = Astro.locals.session;
-const authenticated = isAuthenticated(session);
 const pathname = Astro.url.pathname;
 
-const showAdmin = shouldShowAdmin(authenticated);
-const showLogin = shouldShowLogin(pathname, authenticated);
-const showRegister = shouldShowRegister(pathname, authenticated);
-const showLogout = shouldShowLogout(authenticated);
+const showReturns = shouldShowReturns(session);
+const showAdmin = shouldShowAdmin(session);
+const showLogin = shouldShowLogin(pathname, session);
+const showRegister = shouldShowRegister(pathname, session);
+const showLogout = shouldShowLogout(session);
 ---
 
 <div class="fixed top-0 left-0 right-0 z-50 m-0 p-0 bg-[#212121] border-red-700 border-b-1 select-none" id="header">
@@ -39,6 +40,13 @@ const showLogout = shouldShowLogout(authenticated);
         <!-- Desktop navigation -->
         <nav class="hidden md:flex items-center justify-end gap-4 lg:gap-6 mr-4 lg:mr-6">
             <a href={ROUTES.HOME} class="text-[#C9C9C9] hover:text-white transition-colors">Home</a>
+            <a
+                href={ROUTES.RETURN}
+                data-nav="returns"
+                class={`text-[#C9C9C9] hover:text-white transition-colors ${showReturns ? "" : "hidden"}`}
+            >
+                Returns
+            </a>
             <a
                 href={ROUTES.ADMIN}
                 data-nav="admin"

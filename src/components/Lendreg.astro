@@ -1,16 +1,22 @@
 ---
+import {
+	isAuthenticated,
+	shouldShowAction,
+} from "../lib/states";
 import { getLends } from '../lib/api.ts';
-const lends = await getLends();
 
-import astroLogo from '../assets/astro.svg';
-import background from '../assets/background.svg';
+const lends = await getLends();
+const session = Astro.locals.session;
+const pathname = Astro.url.pathname;
+
+const showAction = shouldShowAction(pathname, session);
 ---
 <div id="container" class="max-w-auto mx-auto p-24 overflow-x-auto">
 	<main>
 		<section class="flex justify-center">
 			<table class="w-full min-w-max max-w-5xl border-collapse border border-gray-300 mx-auto">
 				<thead class="bg-[#212121] text-[#C9C9C9]">
-					<tr> <!-- Columns -->
+					<tr>
 						<th class="border border-[#555555] p-2 text-left">Student ID</th>
 						<th class="border border-[#555555] p-2 text-left">Selection</th>
 						<th class="border border-[#555555] p-2 text-left">Name</th>
@@ -18,15 +24,14 @@ import background from '../assets/background.svg';
 						<th class="border border-[#555555] p-2 text-left">Serial</th>
 						<th class="border border-[#555555] p-2 text-left">Mouse (Serial)</th>
 						<th class="border border-[#555555] p-2 text-left">Return By</th>
+						<th class="border border-[#555555] p-2 text-left">
+							{showAction && "Action"}
+						</th>
 					</tr>
 				</thead>
-				<!-- {/* Print in frontend for debugging values */}
-				<pre class="text-xs text-gray-400 bg-gray-900 p-2 overflow-x-auto">
-					{JSON.stringify(lends, null, 2)}
-				</pre> -->
 				<tbody class="bg-[#2A2A2A] text-[#C9C9C9]">
-					{lends.map((p: any) => (  // Model mapping from struct <-- lend.go
-						<tr> <!-- Rows -->
+					{lends.map((p: any) => (
+						<tr>
 							<td class="border border-[#555555] p-2">{p.student_id}</td>
 							<td class="border border-[#555555] p-2">{p.selection_id}</td>
 							<td class="border border-[#555555] p-2">{p.student_name}</td>
@@ -34,6 +39,13 @@ import background from '../assets/background.svg';
 							<td class="border border-[#555555] p-2">{p.computer_serial}</td>
 							<td class="border border-[#555555] p-2">{p.mouse_serial}</td>
 							<td class="border border-[#555555] p-2">{p.return_date}</td>
+							{showAction && (
+								<td class="border border-[#555555] p-2">
+									<button type="submit" class="border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D]">
+										Redelivered
+									</button>
+								</td>
+							)}
 						</tr>
 					))}
 				</tbody>

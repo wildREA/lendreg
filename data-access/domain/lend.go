@@ -11,5 +11,6 @@ type Lend struct {
 	Computer    string    `json:"computer"`
 	Serial      string    `json:"computer_serial"`
 	MouseSerial string    `json:"mouse_serial"`
+	ExpireDate  time.Time `json:"due_date"`
 	ReturnDate  time.Time `json:"return_date"`
 }
