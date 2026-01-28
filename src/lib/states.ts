@@ -8,12 +8,8 @@ export function isAuthenticated(session: SessionShape | null | undefined) {
     return !!session?.authenticated;
 }
 
-export function shouldShowReturns(session: SessionShape | null | undefined) {
-    return isAuthenticated(session);
-}
-
 export function shouldShowAction(pathname: string, session: SessionShape | null | undefined) {
-    return isAuthenticated(session) && pathname === ROUTES.HOME;
+    return isAuthenticated(session) && pathname === ROUTES.HOME || pathname === ROUTES.RETURN;
 }
 
 export function shouldShowAdmin(session: SessionShape | null | undefined) {

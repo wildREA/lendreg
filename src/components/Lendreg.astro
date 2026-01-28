@@ -1,11 +1,11 @@
 ---
-import {
-	isAuthenticated,
-	shouldShowAction,
-} from "../lib/states";
-import { getLends } from '../lib/api.ts';
+import ActionHead from "./compacts/ActionHead.astro";
+import ActionBody from "./compacts/ActionBody.astro";
+import { shouldShowAction } from "../lib/states";
+import { getLends } from "../lib/api.ts";
 
 const lends = await getLends();
+
 const session = Astro.locals.session;
 const pathname = Astro.url.pathname;
 
@@ -24,9 +24,9 @@ const showAction = shouldShowAction(pathname, session);
 						<th class="border border-[#555555] p-2 text-left">Serial</th>
 						<th class="border border-[#555555] p-2 text-left">Mouse (Serial)</th>
 						<th class="border border-[#555555] p-2 text-left">Return By</th>
-						<th class="border border-[#555555] p-2 text-left">
-							{showAction && "Action"}
-						</th>
+						{showAction && (
+							<ActionHead />
+						)}
 					</tr>
 				</thead>
 				<tbody class="bg-[#2A2A2A] text-[#C9C9C9]">
@@ -40,11 +40,7 @@ const showAction = shouldShowAction(pathname, session);
 							<td class="border border-[#555555] p-2">{p.mouse_serial}</td>
 							<td class="border border-[#555555] p-2">{p.return_date}</td>
 							{showAction && (
-								<td class="border border-[#555555] p-2">
-									<button type="submit" class="border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D]">
-										Redelivered
-									</button>
-								</td>
+								<ActionBody />
 							)}
 						</tr>
 					))}
