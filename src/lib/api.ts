@@ -21,10 +21,21 @@ export async function getSession(cookieHeader?: string | null) {
     return res.json();
 }
 
+export async function postRevertRecord(student: Int32Array, selection_id: Int32Array, expire_date: Date, return_date: Date) {
+}
+
 export async function postDeleteRecord(student_id: Int32Array, selection_id: Int32Array, expire_date: Date, return_date: Date) {
 }
 
 export async function postReturnDate(student_id: Int32Array, selection_id: Int32Array, expire_date: Date) {
+    const res = await fetch(apiURL + `/return`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', },
+        credentials: 'include',
+        body: JSON.stringify({ student_id, selection_id, expire_date }),
+    });
+    if (!res.ok) throw new Error("Failed to mark as `redelivered`.");
+    return res;
 }
 
 export async function postLend(student_name: string, computer_serial: string, return_date: Date) {

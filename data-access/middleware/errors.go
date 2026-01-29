@@ -201,48 +201,16 @@ func ValidateEmailAvailability(w http.ResponseWriter, row *sql.Row, e *models.Re
 	return false
 }
 
-// Checks if a student exists in the database.
-func CheckIfStudentExist(w http.ResponseWriter, row *sql.Row) (bool, bool) {
-	var count int
-	if err := row.Scan(&count); err != nil {
-		if err == sql.ErrNoRows {
-			return false, false // No rows means no conflict
-		}
-
-		log.Printf("CheckIfStudentExist DB error: %v", err)
-		http.Error(w, "DB error", http.StatusInternalServerError)
-		return false, true // Return true for "had error"
-	}
-
-	return count > 0, false // Return (hasConflict, hadError)
-}
-
-// CheckLendConflict scans a count query.
-func CheckLendConflict(w http.ResponseWriter, row *sql.Row) (bool, bool) {
-	var count int
-	if err := row.Scan(&count); err != nil {
-		if err == sql.ErrNoRows {
-			return false, false // No rows means no conflict
-		}
-
-		log.Printf("CheckLendConflict DB error: %v", err)
-		http.Error(w, "DB error", http.StatusInternalServerError)
-		return false, true // Return true for "had error"
-	}
-
-	return count > 0, false // Return (hasConflict, hadError)
-}
-
 // ScanExistence checks if a row exists.
 func ScanExistence(w http.ResponseWriter, row *sql.Row) (bool, bool) {
-	var exists int
-	if err := row.Scan(&exists); err != nil {
+	var count int
+	if err := row.Scan(&count); err != nil {
 		if err == sql.ErrNoRows {
 			return false, false // No row means not found, no error
 		}
-		log.Printf("ScanExistence DB error: %v", err)
+		log.Printf("ScanIntExistence DB error: %v", err)
 		http.Error(w, "DB error", http.StatusInternalServerError)
 		return false, true // Not found, had error
 	}
-	return true, false // Found, no error
+	return count > 0, false // Found, no error
 }

@@ -66,7 +66,6 @@ func SendLendRequestHandler(w http.ResponseWriter, r *http.Request) {
 	var studentId int
 	row := db.QueryRow(db.StudentIdFromName, payload.FullName)
 	if err := row.Scan(&studentId); err != nil {
-
 		if err == sql.ErrNoRows {
 			http.Error(w, "Student ID with full given name does not exist", http.StatusNotFound)
 			return
@@ -98,7 +97,6 @@ func SendLendRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	fmt.Printf("studentId: %d, selectionId: %d, serial: %s, count: %t\n", studentId, selectionId, payload.Serial, exists)
 	oracleDate := payload.ExpireDate.Format("2006-01-02 15:04:05.000")
 
 	_, err := db.Exec(db.InsertLend, studentId, selectionId, oracleDate)

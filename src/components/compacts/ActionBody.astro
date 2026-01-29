@@ -1,26 +1,169 @@
 ---
+import { postRevertRecord, postDeleteRecord, postReturnDate } from "@lib/api";
 import { shouldShowSpecificActionLabel } from "@lib/states";
+import { ROUTES } from "src/config/navigation";
+import Swal from "sweetalert2";
 
 const session = Astro.locals.session;
 const pathname = Astro.url.pathname;
+
+const { student_id, selection_id, expire_date, return_date } = Astro.props;
 
 const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session);
 ---
 
 <td class="border border-[#555555] p-2">
-    <button id="delete-btn" type="button" class="border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D]">
-        {showSpecificActionLabel ? "Delete" : "Redelivered"}
-    </button>
+    <astro-deletion
+        data-postRevert={postRevertRecord}
+        data-postDelete={postDeleteRecord}
+        data-postReturn={postReturnDate}
+        data-routes={ROUTES}
+        data-swal={Swal}
+        data-student_id={student_id}
+        data-selection_id={selection_id}
+        data-expire_date={expire_date}
+        data-return_date={return_date}
+        data-specificActionLabel={showSpecificActionLabel}
+    >
+        <button
+            id="action-btn"
+            type="button"
+            class="border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D]"
+        >
+            {showSpecificActionLabel ? "Delete" : "Redelivered"}
+        </button>
+    </astro-deletion>
+    <form id="revert" method="post" style="display: inline;">
+        <button 
+            id="revert-btn"
+            type="submit" 
+            class={`border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D] ${showSpecificActionLabel ? "" : "hidden"}`}
+        >
+            {showSpecificActionLabel ? "Revert" : "Redelivered"}
+        </button>
+    </form>
 </td>
 
 <script type="module">
-    import { deleteConfirmationPopup } from "../../lib/utility";
-    document.addEventListener("DOMContentLoaded", () => {
-        const btn = document.getElementById("delete-btn");
-        if (btn) {
-            btn.addEventListener("click", () => {
-                deleteConfirmationPopup();
+    // Astro class definition for HTMLElement custom behavior    
+    class DeleteConfirmation extends HTMLElement {
+        connectedCallback() {
+            const insubmissiveButtons = this.querySelectorAll('button');
+            
+            insubmissiveButtons.forEach((button) => {
+                button.addEventListener('click', handleAction);
             });
         }
-    });
+    }
+
+    if (!customElements.get('astro-deletion')) customElements.define('astro-deletion', DeleteConfirmation);
+
+    // ----------------------------------------------
+    // Helpers
+    async function handleAction(event) {
+        const customEl = event.currentTarget.closest('astro-deletion');
+        const rowData = extractData.call(event.currentTarget);
+
+        if (customEl.dataset.showSpecificActionLabel === "true") {
+            if (await confirmDeletion()) {
+                await handleDelete(rowData);
+            }
+        } else {
+            await handleRedelivered(rowData);
+        }
+    }
+
+    async function extractData() {
+        var row = this.closest('tr');
+        var tds = row.querySelectorAll('td');
+        return {
+            student_id: tds[0].innerText,
+            selection_id: tds[1].innerText,
+            expire_date: tds[6].innerText,
+            return_date: tds[7]?.innerText,
+        };
+    }
+
+    async function handleRevertAction(student_id, selection_id, expire_date, return_date) {
+        try {
+            // const res = await postRevertRecord(student_id, selection_id, expire_date, return_date);
+            // if (res.ok) console.log("Reverted record");
+            console.log("Reverted record");
+        } catch (err) {
+            console.log("Denied false author.C");
+        }
+    }
+
+    async function handleDelete(student_id, selection_id, expire_date, return_date) {
+        try {
+			// const res = await postDeleteRecord(student_id, selection_id, expire_date, return_date);
+			// if (res.ok) console.log("Deleted lend record.");
+            console.log("Deleted lend record.");
+		} catch (err) {
+			console.log('Denied false author.B');
+		}
+    }
+
+    async function handleRedelivered(student_id, selection_id, expire_date, return_date) {
+        try {
+			// const res = await postReturnDate(student_id, selection_id, expire_date, return_date);
+			// if (res.ok) console.log("Redelivered peripherals.");
+            console.log("Redelivered peripherals.");
+		} catch (err) {
+			console.log('Denied false author.A');
+		}
+    }
+
+    async function confirmDeletion() {
+        if (window.location.pathname === ROUTES.RETURN) {
+            const result = await Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                theme: "dark",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Yes, delete it!",
+                showClass: {
+                    popup: `
+                        animate__animated
+                        animate__fadeInUp
+                        animate__faster
+                    `
+                },
+                hideClass: {
+                    popup: `
+                        animate__animated
+                        animate__fadeOutDown
+                        animate__faster
+                    `
+                }
+            });
+            
+            if (result.isConfirmed) {
+                await Swal.fire({
+                    title: "Deleted!",
+                    text: "Record has been deleted.",
+                    icon: "success",
+                    theme: "dark"
+                });
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Handle request from form submission (revert-btn)
+    async function handleSubmit(event) {
+        event.preventDefault(); // Prevent URL encoding
+        event.stopPropagation();
+
+        handleRevertAction(student_id, selection_id, expire_date, return_date);
+
+        const form = document.getElementById('revert');
+        if (form) document.addEventListener('submit', handleSubmit);
+    }
 </script>
