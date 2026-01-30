@@ -98,7 +98,7 @@ func ServeUniversalLendsQuery(
 		return
 	}
 
-	rows, err := db.Query(db.ViewReturns)
+	rows, err := db.Query(query, args...)
 	if CheckInternalServerStatus(w, err) {
 		fmt.Printf("db.Query: failed with error: %v\n", err)
 		return
