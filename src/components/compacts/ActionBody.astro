@@ -90,7 +90,7 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
             // if (res.ok) console.log("Reverted record");
             console.log("Reverted record");
         } catch (err) {
-            console.error('Denied false author.', err);
+            console.error('Denied invalid.', err);
         }
     }
 
@@ -100,17 +100,16 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
 			// if (res.ok) console.log("Deleted lend record.");
             console.log("Deleted lend record.");
 		} catch (err) {
-			console.error('Denied false author.', err);
+			console.error('Denied invalid action.', err);
 		}
     }
 
     async function handleRedelivered(student_id, selection_id, expire_date, return_date) {
         try {
-			// const res = await postReturnDate(student_id, selection_id, expire_date, return_date);
-			// if (res.ok) console.log("Redelivered peripherals.");
-            console.log("Redelivered peripherals.");
+			const res = await postReturnDate(student_id, selection_id, expire_date, return_date);
+			if (res.ok) console.log("Redelivered peripherals.");
 		} catch (err) {
-			console.error('Denied false author.', err);
+			console.error('Denied invalid action.', err);
 		}
     }
 
