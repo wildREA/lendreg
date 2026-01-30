@@ -42,6 +42,7 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
     </form>
 </td>
 
+<script type="module" src="/src/vite-scripts/swal-action.js"></script>
 <script type="module">
     // Astro class definition for HTMLElement custom behavior    
     class DeleteConfirmation extends HTMLElement {
@@ -62,12 +63,12 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
         const customEl = event.currentTarget.closest('astro-deletion');
         const rowData = extractData.call(event.currentTarget);
 
-        if (customEl.dataset.specificActionLabel !== "true") {
+        if (customEl.dataset.specificActionLabel !== "true") {  // Data attributes store values as strings
             await handleRedelivered(rowData.student_id, rowData.selection_id, rowData.expire_date, rowData.return_date);
             return;
         }
 
-        if (await confirmDeletion()) {
+        if (await window.confirmDeletion()) {  // Expects reference to be of JS variable or function
             await handleDelete(rowData.student_id, rowData.selection_id, rowData.expire_date, rowData.return_date);
         }
     }
@@ -108,69 +109,9 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
 			// const res = await postReturnDate(student_id, selection_id, expire_date, return_date);
 			// if (res.ok) console.log("Redelivered peripherals.");
             console.log("Redelivered peripherals.");
-            Swal.fire('Hello World!');
 		} catch (err) {
 			console.error('Denied false author.', err);
 		}
-    }
-
-    async function checkMissingSwalFire() {
-        let swal = window.Swal;
-        if (!swal || typeof swal.fire !== "function") {
-            const module = await import('https://cdn.jsdelivr.net/npm/sweetalert2@11');
-            swal = module.default;
-            if (!swal || typeof swal.fire !== "function") {
-                console.error('SweetAlert2 failed to load.');
-                return true;
-            }
-            window.Swal = swal;
-        }
-        return false;
-    }
-
-    async function confirmDeletion() {
-        const missing = await checkMissingSwalFire();
-        if (missing) return false;
-
-        if (window.location.pathname === '/returns') {
-            const result = await Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                theme: "dark",
-                showCancelButton: true,
-                confirmButtonColor: "#3085d6",
-                cancelButtonColor: "#d33",
-                confirmButtonText: "Yes, delete it!",
-                showClass: {
-                    popup: `
-                        animate__animated
-                        animate__fadeInUp
-                        animate__faster
-                    `
-                },
-                hideClass: {
-                    popup: `
-                        animate__animated
-                        animate__fadeOutDown
-                        animate__faster
-                    `
-                }
-            });
-            
-            if (result.isConfirmed) {
-                await Swal.fire({
-                    title: "Deleted!",
-                    text: "Record has been deleted.",
-                    icon: "success",
-                    theme: "dark"
-                });
-
-                return true;
-            }
-        }
-
-        return false;
     }
 
     // Handle request from form submission (revert-btn)
