@@ -6,45 +6,12 @@ import (
 	"data-access/middleware"
 	"database/sql"
 	"encoding/json"
-	"fmt"
 	"net/http"
 )
 
 // GetLendsRequestHandler provides data of lends from the database in JSON format.
 func GetLendsRequestHandler(w http.ResponseWriter, r *http.Request) {
-	if middleware.DebugFetch(w, r) {
-		return
-	}
-
-	if !middleware.VerifyIsGetMethod(w, r) {
-		return
-	}
-
-	rows, err := db.Query(db.ViewLends)
-	if middleware.CheckInternalServerStatus(w, err) {
-		fmt.Printf("db.Query: failed with error: %v\n", err)
-		return
-	}
-
-	defer rows.Close()
-
-	lends := []domain.Lend{}
-	for rows.Next() {
-		var p domain.Lend
-		if middleware.ValidateLendQueryScan(w, rows, &p) {
-			return
-		}
-
-		lends = append(lends, p)
-	}
-
-	if middleware.VerifyRowsQueried(w, rows) {
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(lends)
+	middleware.ServeUniversalLendsQuery(w, r, db.ViewLends)
 }
 
 // SendLendRequestHandler creates a new lend record for a student borrowing a peripheral device.

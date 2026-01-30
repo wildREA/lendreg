@@ -1,9 +1,12 @@
 package middleware
 
 import (
+	"data-access/db"
+	"data-access/domain"
 	models "data-access/domain"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"strconv"
@@ -80,38 +83,60 @@ func CheckInternalServerStatus(w http.ResponseWriter, err error) bool {
 	return false
 }
 
-/*
-type Lend struct {
-	StudentID   int       `json:"student_id"`
-	SelectionID int       `json:"selection_id"`
-	FullName    string    `json:"student_name"`
-	Computer    string    `json:"computer"`
-	Serial      string    `json:"computer_serial"`
-	ReturnDate  time.Time `json:"return_date"`
+// ServeUniversalLendsQuery takes the query string (and any needed args) and handles scan for its parent function
+func ServeUniversalLendsQuery(
+	w http.ResponseWriter,
+	r *http.Request,
+	query string,
+	args ...interface{},
+) {
+	if DebugFetch(w, r) {
+		return
+	}
+
+	if !VerifyIsGetMethod(w, r) {
+		return
+	}
+
+	rows, err := db.Query(db.ViewReturns)
+	if CheckInternalServerStatus(w, err) {
+		fmt.Printf("db.Query: failed with error: %v\n", err)
+		return
+	}
+
+	defer rows.Close()
+
+	lends := []domain.Lend{}
+	for rows.Next() {
+		var p domain.Lend
+		if ValidateLendQueryScan(w, rows, &p) {
+			return
+		}
+
+		lends = append(lends, p)
+	}
+
+	if VerifyRowsQueried(w, rows) {
+		fmt.Printf("Queried lends: %+v\n", lends)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(lends)
 }
-*/
 
 // ValidateLendQueryScan ensures lend query results are usable and reports a server error if they're not.
 func ValidateLendQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Lend) bool {
-	if scanErr := rows.Scan(&p.StudentID, &p.SelectionID, &p.FullName, &p.Computer, &p.Serial, &p.MouseSerial, &p.ExpireDate); scanErr != nil {
-		// fmt.Printf("StudentID: %d, SelectionID: %d, FullName: %s, Computer: %s, Serial: %s, ReturnDate: %v\n",
-		// 	p.StudentID, p.SelectionID, p.FullName, p.Computer, p.Serial, p.ReturnDate)
+	if scanErr := rows.Scan(&p.StudentID, &p.SelectionID, &p.FullName, &p.Computer, &p.Serial, &p.MouseSerial, &p.ExpireDate, &p.ReturnDate); scanErr != nil {
+		fmt.Printf("StudentID: %d, SelectionID: %d, FullName: %s, Computer: %s, Serial: %s, ExpireDate: %v\n, ReturnDate: %v\n",
+			p.StudentID, p.SelectionID, p.FullName, p.Computer, p.Serial, p.ExpireDate, p.ReturnDate)
 		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
 		return true
 	}
 
 	return false
 }
-
-// ValidateStudents ensures students query results are usable and reports a server error if they're not
-// func ValidateStudentsQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Student) bool {
-// 	if scanErr := rows.Scan(&p.ID, &p.FullName); scanErr != nil {
-// 		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
-// 		return true
-// 	}
-
-// 	return false
-// }
 
 // ValidateUserQueryScan validates a user lookup and translates "not found" into an auth error for login flows.
 func ValidateUserQueryScan(w http.ResponseWriter, row *sql.Row, u *models.UserAuth) bool {
