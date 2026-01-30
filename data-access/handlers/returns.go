@@ -7,8 +7,46 @@ import (
 	"data-access/domain"
 	"data-access/middleware"
 	"encoding/json"
+	"fmt"
 	"net/http"
 )
+
+// GetLendsRequestHandler provides data of lends with return date from the database in JSON format.
+func GetReturnsRequestHandler(w http.ResponseWriter, r *http.Request) {
+	if middleware.DebugFetch(w, r) {
+		return
+	}
+
+	if !middleware.VerifyIsGetMethod(w, r) {
+		return
+	}
+
+	rows, err := db.Query(db.ViewReturns)
+	if middleware.CheckInternalServerStatus(w, err) {
+		fmt.Printf("db.Query: failed with error: %v\n", err)
+		return
+	}
+
+	defer rows.Close()
+
+	returns := []domain.Lend{}
+	for rows.Next() {
+		var p domain.Lend
+		if middleware.ValidateLendQueryScan(w, rows, &p) {
+			return
+		}
+
+		returns = append(returns, p)
+	}
+
+	if middleware.VerifyRowsQueried(w, rows) {
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(returns)
+}
 
 func SendReturnHandler(w http.ResponseWriter, r *http.Request) {
 	if middleware.DebugFetch(w, r) {

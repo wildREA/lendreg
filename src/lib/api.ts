@@ -1,8 +1,13 @@
 const apiURL = "http://localhost:8080/api"
 
+export async function getReturns() {
+    const res = await fetch(apiURL + `/returns`);
+    if (!res.ok) throw new Error("Failed to retrieve returns.");
+    return res.json();
+}
 
 export async function getLends() {
-    const res = await fetch(apiURL + '/lends');
+    const res = await fetch(apiURL + `/lends`);
     if (!res.ok) throw new Error("Failed to retrieve lends.");
     return res.json();
 }
