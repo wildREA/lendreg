@@ -129,8 +129,6 @@ func ServeUniversalLendsQuery(
 // ValidateLendQueryScan ensures lend query results are usable and reports a server error if they're not.
 func ValidateLendQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Lend) bool {
 	if scanErr := rows.Scan(&p.StudentID, &p.SelectionID, &p.FullName, &p.Computer, &p.Serial, &p.MouseSerial, &p.ExpireDate, &p.ReturnDate); scanErr != nil {
-		fmt.Printf("StudentID: %d, SelectionID: %d, FullName: %s, Computer: %s, Serial: %s, ExpireDate: %v\n, ReturnDate: %v\n",
-			p.StudentID, p.SelectionID, p.FullName, p.Computer, p.Serial, p.ExpireDate, p.ReturnDate)
 		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
 		return true
 	}

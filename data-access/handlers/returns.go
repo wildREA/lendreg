@@ -77,7 +77,7 @@ func RevertReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := db.Exec(db.UpdateReturnDate, payload.StudentID, payload.SelectionID, payload.ExpireDate)
+	_, err := db.Exec(db.UpdateReturnDate, payload.StudentID, payload.SelectionID, payload.ExpireDate, payload.ReturnDate)
 	if middleware.CheckInternalServerStatus(w, err) {
 		return
 	}
