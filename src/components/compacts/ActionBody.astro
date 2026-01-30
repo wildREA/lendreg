@@ -2,7 +2,6 @@
 import { postRevertRecord, postDeleteRecord, postReturnDate } from "@lib/api";
 import { shouldShowSpecificActionLabel } from "@lib/states";
 import { ROUTES } from "src/config/navigation";
-import Swal from "sweetalert2";
 
 const session = Astro.locals.session;
 const pathname = Astro.url.pathname;
@@ -14,16 +13,15 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
 
 <td class="border border-[#555555] p-2">
     <astro-deletion
-        data-postRevert={postRevertRecord}
-        data-postDelete={postDeleteRecord}
-        data-postReturn={postReturnDate}
+        data-post-revert={postRevertRecord}
+        data-post-delete={postDeleteRecord}
+        data-post-return={postReturnDate}
         data-routes={ROUTES}
-        data-swal={Swal}
-        data-student_id={student_id}
-        data-selection_id={selection_id}
-        data-expire_date={expire_date}
-        data-return_date={return_date}
-        data-specificActionLabel={showSpecificActionLabel}
+        data-student-id={student_id}
+        data-selection-id={selection_id}
+        data-expire-date={expire_date}
+        data-return-date={return_date}
+        data-specific-action-label={showSpecificActionLabel}
     >
         <button
             id="action-btn"
@@ -34,7 +32,7 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
         </button>
     </astro-deletion>
     <form id="revert" method="post" style="display: inline;">
-        <button 
+        <button
             id="revert-btn"
             type="submit" 
             class={`border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D] ${showSpecificActionLabel ? "" : "hidden"}`}
@@ -64,12 +62,13 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
         const customEl = event.currentTarget.closest('astro-deletion');
         const rowData = extractData.call(event.currentTarget);
 
-        if (customEl.dataset.showSpecificActionLabel === "true") {
-            if (await confirmDeletion()) {
-                await handleDelete(rowData);
-            }
-        } else {
-            await handleRedelivered(rowData);
+        if (customEl.dataset.specificActionLabel !== "true") {
+            await handleRedelivered(rowData.student_id, rowData.selection_id, rowData.expire_date, rowData.return_date);
+            return;
+        }
+
+        if (await confirmDeletion()) {
+            await handleDelete(rowData.student_id, rowData.selection_id, rowData.expire_date, rowData.return_date);
         }
     }
 
@@ -90,7 +89,7 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
             // if (res.ok) console.log("Reverted record");
             console.log("Reverted record");
         } catch (err) {
-            console.log("Denied false author.C");
+            console.error('Denied false author.', err);
         }
     }
 
@@ -100,7 +99,7 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
 			// if (res.ok) console.log("Deleted lend record.");
             console.log("Deleted lend record.");
 		} catch (err) {
-			console.log('Denied false author.B');
+			console.error('Denied false author.', err);
 		}
     }
 
@@ -109,13 +108,31 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
 			// const res = await postReturnDate(student_id, selection_id, expire_date, return_date);
 			// if (res.ok) console.log("Redelivered peripherals.");
             console.log("Redelivered peripherals.");
+            Swal.fire('Hello World!');
 		} catch (err) {
-			console.log('Denied false author.A');
+			console.error('Denied false author.', err);
 		}
     }
 
+    async function checkMissingSwalFire() {
+        let swal = window.Swal;
+        if (!swal || typeof swal.fire !== "function") {
+            const module = await import('https://cdn.jsdelivr.net/npm/sweetalert2@11');
+            swal = module.default;
+            if (!swal || typeof swal.fire !== "function") {
+                console.error('SweetAlert2 failed to load.');
+                return true;
+            }
+            window.Swal = swal;
+        }
+        return false;
+    }
+
     async function confirmDeletion() {
-        if (window.location.pathname === ROUTES.RETURN) {
+        const missing = await checkMissingSwalFire();
+        if (missing) return false;
+
+        if (window.location.pathname === '/returns') {
             const result = await Swal.fire({
                 title: "Are you sure?",
                 text: "You won't be able to revert this!",
@@ -164,6 +181,6 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
         handleRevertAction(student_id, selection_id, expire_date, return_date);
 
         const form = document.getElementById('revert');
-        if (form) document.addEventListener('submit', handleSubmit);
+        if (form) form.addEventListener('submit', handleSubmit);
     }
 </script>

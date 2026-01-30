@@ -76,7 +76,7 @@
 			const res = await postRegister(email, username, password, key);
 			if (res.ok) window.location.assign(ROUTES.HOME);
 		} catch (err) {
-			console.log('Denied failed author.');
+			console.log('Denied failed author.', err);
 		}
 	}
 

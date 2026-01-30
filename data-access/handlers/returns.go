@@ -8,7 +8,6 @@ import (
 	"data-access/middleware"
 	"encoding/json"
 	"net/http"
-	"time"
 )
 
 func SendReturnHandler(w http.ResponseWriter, r *http.Request) {
@@ -26,12 +25,7 @@ func SendReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var (
-		studentId   int
-		selectionId int
-		expireDate  time.Time
-	)
-	row := db.QueryRow(db.CheckIsReturned, studentId, selectionId, expireDate)
+	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, payload.ExpireDate)
 	returned, hadError := middleware.ScanExistence(w, row)
 	if hadError {
 		return
@@ -43,7 +37,7 @@ func SendReturnHandler(w http.ResponseWriter, r *http.Request) {
 
 	oracleDate := payload.ReturnDate.Format("2006-01-02 15:04:05.000")
 
-	_, err := db.Exec(db.UpdateReturnDate, studentId, selectionId, expireDate, oracleDate)
+	_, err := db.Exec(db.UpdateReturnDate, payload.StudentID, payload.SelectionID, payload.ExpireDate, oracleDate)
 	if middleware.CheckInternalServerStatus(w, err) {
 		return
 	}
@@ -68,13 +62,7 @@ func RevertReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var (
-		studentId   int
-		selectionId int
-		expireDate  time.Time
-		returnDate  time.Time
-	)
-	row := db.QueryRow(db.CheckIsReturned, studentId, selectionId, expireDate, returnDate)
+	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, payload.ExpireDate, payload.ReturnDate)
 	exists, hadError := middleware.ScanExistence(w, row)
 	if hadError {
 		return
@@ -84,7 +72,7 @@ func RevertReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := db.Exec(db.UpdateReturnDate, studentId, selectionId, expireDate)
+	_, err := db.Exec(db.UpdateReturnDate, payload.StudentID, payload.SelectionID, payload.ExpireDate)
 	if middleware.CheckInternalServerStatus(w, err) {
 		return
 	}
@@ -109,13 +97,7 @@ func DeleteReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var (
-		studentId   int
-		selectionId int
-		expireDate  time.Time
-		returnDate  time.Time
-	)
-	row := db.QueryRow(db.CheckIsReturned, studentId, selectionId, expireDate, returnDate)
+	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, payload.ExpireDate, payload.ReturnDate)
 	exists, hadError := middleware.ScanExistence(w, row)
 	if hadError {
 		return
@@ -125,7 +107,7 @@ func DeleteReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := db.Exec(db.DeleteReturnedLendRecord, studentId, selectionId, expireDate, returnDate)
+	_, err := db.Exec(db.DeleteReturnedLendRecord, payload.StudentID, payload.SelectionID, payload.ExpireDate, payload.ReturnDate)
 	if middleware.CheckInternalServerStatus(w, err) {
 		return
 	}
