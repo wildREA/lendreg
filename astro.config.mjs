@@ -3,7 +3,6 @@ import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
 
 export default defineConfig({
-    devToolbar: { enabled: false },
     vite: {
         resolve: {
             alias: {
@@ -11,6 +10,12 @@ export default defineConfig({
             },
         },
     },
+    experimental: {
+        csp: {
+            algorithm: 'SHA-256',
+        },
+    },
+    devToolbar: { enabled: false },
+    adapter: node({ mode: 'standalone' }),
     output: 'server',
-    adapter: node({ mode: 'standalone' })
 });
