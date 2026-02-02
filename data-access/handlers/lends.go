@@ -12,7 +12,12 @@ import (
 
 // GetLendsRequestHandler provides data of lends from the database in JSON format.
 func GetLendsRequestHandler(w http.ResponseWriter, r *http.Request) {
-	middleware.ServeUniversalLendsQuery(w, r, db.ViewLends)
+	middleware.ServeUniversalLendsQuery(
+		w,
+		r,
+		db.ViewLends,
+		func(p *domain.Lend) []interface{} { return middleware.BuildLendScanArgs(p, false) },
+	)
 }
 
 // SendLendRequestHandler creates a new lend record for a student borrowing a peripheral device.

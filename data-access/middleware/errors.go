@@ -84,10 +84,13 @@ func CheckInternalServerStatus(w http.ResponseWriter, err error) bool {
 }
 
 // ServeUniversalLendsQuery takes the query string (and any needed args) and handles scan for its parent function
+type LendScanArgs func(*domain.Lend) []interface{}
+
 func ServeUniversalLendsQuery(
 	w http.ResponseWriter,
 	r *http.Request,
 	query string,
+	scanArgs LendScanArgs,
 	args ...interface{},
 ) {
 	if DebugFetch(w, r) {
@@ -100,7 +103,6 @@ func ServeUniversalLendsQuery(
 
 	rows, err := db.Query(query, args...)
 	if CheckInternalServerStatus(w, err) {
-		fmt.Printf("db.Query: failed with error: %v\n", err)
 		return
 	}
 
@@ -109,7 +111,8 @@ func ServeUniversalLendsQuery(
 	lends := []domain.Lend{}
 	for rows.Next() {
 		var p domain.Lend
-		if ValidateLendQueryScan(w, rows, &p) {
+		dest := scanArgs(&p)
+		if ValidateLendQueryScan(w, rows, dest...) {
 			return
 		}
 
@@ -127,13 +130,30 @@ func ServeUniversalLendsQuery(
 }
 
 // ValidateLendQueryScan ensures lend query results are usable and reports a server error if they're not.
-func ValidateLendQueryScan(w http.ResponseWriter, rows *sql.Rows, p *models.Lend) bool {
-	if scanErr := rows.Scan(&p.StudentID, &p.SelectionID, &p.FullName, &p.Computer, &p.Serial, &p.MouseSerial, &p.ExpireDate, &p.ReturnDate); scanErr != nil {
+func ValidateLendQueryScan(w http.ResponseWriter, rows *sql.Rows, dest ...interface{}) bool {
+	if scanErr := rows.Scan(dest...); scanErr != nil {
+		fmt.Printf("Failed to scan `ReturnDate`: %v\n", scanErr)
 		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
 		return true
 	}
 
 	return false
+}
+
+func BuildLendScanArgs(p *domain.Lend, includeExpire bool) []interface{} {
+	args := []interface{}{
+		&p.StudentID,
+		&p.SelectionID,
+		&p.FullName,
+		&p.Computer,
+		&p.Serial,
+		&p.MouseSerial,
+	}
+	if includeExpire {
+		args = append(args, &p.ExpireDate)
+	}
+	args = append(args, &p.ReturnDate)
+	return args
 }
 
 // ValidateUserQueryScan validates a user lookup and translates "not found" into an auth error for login flows.

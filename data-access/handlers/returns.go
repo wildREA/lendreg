@@ -12,7 +12,12 @@ import (
 
 // GetLendsRequestHandler provides data of lends with return date from the database in JSON format.
 func GetReturnsRequestHandler(w http.ResponseWriter, r *http.Request) {
-	middleware.ServeUniversalLendsQuery(w, r, db.ViewReturns)
+	middleware.ServeUniversalLendsQuery(
+		w,
+		r,
+		db.ViewReturns,
+		func(p *domain.Lend) []interface{} { return middleware.BuildLendScanArgs(p, true) },
+	)
 }
 
 func SendReturnHandler(w http.ResponseWriter, r *http.Request) {
