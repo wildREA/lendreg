@@ -17,6 +17,7 @@ func GetLendsRequestHandler(w http.ResponseWriter, r *http.Request) {
 		r,
 		db.ViewLends,
 		func(p *domain.Lend) []interface{} { return middleware.BuildLendScanArgs(p, false) },
+		false,
 	)
 }
 

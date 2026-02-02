@@ -6,7 +6,6 @@ import (
 	models "data-access/domain"
 	"database/sql"
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
 	"strconv"
@@ -91,6 +90,7 @@ func ServeUniversalLendsQuery(
 	r *http.Request,
 	query string,
 	scanArgs LendScanArgs,
+	requireReturnDate bool,
 	args ...interface{},
 ) {
 	if DebugFetch(w, r) {
@@ -115,6 +115,13 @@ func ServeUniversalLendsQuery(
 		if ValidateLendQueryScan(w, rows, dest...) {
 			return
 		}
+
+		if requireReturnDate && !p.ReturnDateScan.Valid {
+			continue
+		}
+
+		VerifyReturnDateValue(&p)
+
 		lends = append(lends, p)
 	}
 
@@ -127,10 +134,19 @@ func ServeUniversalLendsQuery(
 	json.NewEncoder(w).Encode(lends)
 }
 
+func VerifyReturnDateValue(p *domain.Lend) {
+	if !p.ReturnDateScan.Valid {
+		p.ReturnDate = nil
+		return
+	}
+
+	t := p.ReturnDateScan.Time
+	p.ReturnDate = &t
+}
+
 // ValidateLendQueryScan ensures lend query results are usable and reports a server error if they're not.
 func ValidateLendQueryScan(w http.ResponseWriter, rows *sql.Rows, dest ...interface{}) bool {
 	if scanErr := rows.Scan(dest...); scanErr != nil {
-		fmt.Printf("Failed to scan `ReturnDate`: %v\n", scanErr)
 		http.Error(w, scanErr.Error(), http.StatusInternalServerError)
 		return true
 	}
@@ -149,7 +165,7 @@ func BuildLendScanArgs(p *domain.Lend, includeReturn bool) []interface{} {
 		&p.ExpireDate,
 	}
 	if includeReturn {
-		args = append(args, &p.ReturnDate)
+		args = append(args, &p.ReturnDateScan)
 	}
 	return args
 }
