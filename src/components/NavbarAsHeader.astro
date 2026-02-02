@@ -81,6 +81,13 @@ const showLogout = shouldShowLogout(session);
     <nav id="mobile-menu" class="hidden md:hidden bg-[#2a2a2a] border-t border-red-700 animate-fade-down">
         <a href={ROUTES.HOME} class="block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors">Home</a>
         <a
+            href={ROUTES.RETURN}
+            data-nav="returns"
+            class="block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors"
+        >
+            Returns
+        </a>
+        <a
             href={ROUTES.ADMIN}
             data-nav="admin"
             class={`block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors ${showAdmin ? "" : "hidden"}`}
