@@ -4,7 +4,7 @@ import ActionBody from "./compacts/ActionBody.astro";
 import { shouldShowAction } from "@lib/states";
 import { getReturns } from '@lib/api.ts';
 
-const returns = await getReturns();
+const returns = await getReturns(Astro.request.headers.get("cookie"));
 
 const session = Astro.locals.session;
 const pathname = Astro.url.pathname;

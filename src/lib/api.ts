@@ -1,7 +1,9 @@
 const apiURL = "http://localhost:8080/api"
 
-export async function getReturns() {
-    const res = await fetch(apiURL + `/returns`);
+export async function getReturns(cookieHeader?: string | null) {
+    const res = await fetch(apiURL + `/returns`, {
+        headers: cookieHeader ? { cookie: cookieHeader } : undefined
+    });
     if (!res.ok) throw new Error("Failed to retrieve returns.");
     return res.json();
 }
