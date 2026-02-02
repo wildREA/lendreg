@@ -115,12 +115,10 @@ func ServeUniversalLendsQuery(
 		if ValidateLendQueryScan(w, rows, dest...) {
 			return
 		}
-
 		lends = append(lends, p)
 	}
 
 	if VerifyRowsQueried(w, rows) {
-		fmt.Printf("Queried lends: %+v\n", lends)
 		return
 	}
 
@@ -140,7 +138,7 @@ func ValidateLendQueryScan(w http.ResponseWriter, rows *sql.Rows, dest ...interf
 	return false
 }
 
-func BuildLendScanArgs(p *domain.Lend, includeExpire bool) []interface{} {
+func BuildLendScanArgs(p *domain.Lend, includeReturn bool) []interface{} {
 	args := []interface{}{
 		&p.StudentID,
 		&p.SelectionID,
@@ -148,11 +146,11 @@ func BuildLendScanArgs(p *domain.Lend, includeExpire bool) []interface{} {
 		&p.Computer,
 		&p.Serial,
 		&p.MouseSerial,
+		&p.ExpireDate,
 	}
-	if includeExpire {
-		args = append(args, &p.ExpireDate)
+	if includeReturn {
+		args = append(args, &p.ReturnDate)
 	}
-	args = append(args, &p.ReturnDate)
 	return args
 }
 
