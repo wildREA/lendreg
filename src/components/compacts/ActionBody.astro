@@ -1,5 +1,4 @@
 ---
-import { postRevertRecord, postDeleteRecord, postReturnDate } from "@lib/api";
 import { shouldShowSpecificActionLabel } from "@lib/states";
 import { ROUTES } from "src/config/navigation";
 
@@ -13,9 +12,6 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
 
 <td class="border border-[#555555] p-2">
     <astro-deletion
-        data-post-revert={postRevertRecord}
-        data-post-delete={postDeleteRecord}
-        data-post-return={postReturnDate}
         data-routes={ROUTES}
         data-student-id={student_id}
         data-selection-id={selection_id}
@@ -44,6 +40,8 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
 
 <script type="module" src="/src/vite-scripts/swal-action.js"></script>
 <script type="module">
+import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api";
+
     // Astro class definition for HTMLElement custom behavior    
     class DeleteConfirmation extends HTMLElement {
         connectedCallback() {
@@ -104,10 +102,11 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
 		}
     }
 
-    async function handleRedelivered(student_id, selection_id, expire_date, return_date) {
+    async function handleRedelivered(student_id, selection_id, expire_date) {
         try {
-			const res = await postReturnDate(student_id, selection_id, expire_date, return_date);
+			const res = await postReturnDate(student_id, selection_id, expire_date);
 			if (res.ok) console.log("Redelivered peripherals.");
+            console.log("Client handleRedelivered data:", student_id, selection_id, expire_date);
 		} catch (err) {
 			console.error('Denied invalid action.', err);
 		}

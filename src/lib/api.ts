@@ -28,13 +28,27 @@ export async function getSession(cookieHeader?: string | null) {
     return res.json();
 }
 
-export async function postRevertRecord(student: Int32Array, selection_id: Int32Array, expire_date: Date, return_date: Date) {
+export async function postRevertRecord(
+    student: Int32Array,
+    selection_id: Int32Array,
+    expire_date: Date,
+    return_date: Date,
+) {
 }
 
-export async function postDeleteRecord(student_id: Int32Array, selection_id: Int32Array, expire_date: Date, return_date: Date) {
+export async function postDeleteRecord(
+    student_id: Int32Array,
+    selection_id: Int32Array,
+    expire_date: Date,
+    return_date: Date,
+) {
 }
 
-export async function postReturnDate(student_id: Int32Array, selection_id: Int32Array, expire_date: Date) {
+export async function postReturnDate(
+    student_id: Int32Array,
+    selection_id: Int32Array,
+    expire_date: Date,
+) {
     const res = await fetch(apiURL + `/return`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', },
@@ -45,7 +59,11 @@ export async function postReturnDate(student_id: Int32Array, selection_id: Int32
     return res;
 }
 
-export async function postLend(student_name: string, computer_serial: string, return_date: Date) {
+export async function postLend(
+    student_name: string,
+    computer_serial: string,
+    return_date: Date,
+) {
     const res = await fetch(apiURL + `/lend`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', },
@@ -56,7 +74,11 @@ export async function postLend(student_name: string, computer_serial: string, re
     return res;
 }
 
-export async function postLogin(usernameOrEmail: string, password: string, key: string) {
+export async function postLogin(
+    usernameOrEmail: string,
+    password: string,
+    key: string,
+) {
     const res = await fetch(apiURL + `/login`, { 
         method: 'POST',
         headers: { 'Content-Type': 'application/json', },
@@ -76,7 +98,12 @@ export async function postLogout() {
     return res;
 }
 
-export async function postRegister(email: string, username: string, password: string, key: string) {
+export async function postRegister(
+    email: string,
+    username: string,
+    password: string,
+    key: string,
+) {
     const res = await fetch(apiURL + `/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', },

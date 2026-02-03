@@ -46,9 +46,7 @@ func SendReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	oracleDate := payload.ReturnDate.Format("2006-01-02 15:04:05.000")
-
-	_, err := db.Exec(db.UpdateReturnDate, payload.StudentID, payload.SelectionID, payload.ExpireDate, oracleDate)
+	_, err := db.Exec(db.UpdateReturnDate, payload.StudentID, payload.SelectionID, payload.ExpireDate)
 	if middleware.CheckInternalServerStatus(w, err) {
 		return
 	}

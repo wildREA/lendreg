@@ -39,7 +39,7 @@ const CheckIsReturned = `
 	FROM OWL_LENDREG.LEND
 	WHERE STUDENT_ID = :1
 	AND SELECTION_ID = :2
-	AND EXPIRE_DATE = :3
+	AND LEND_EXPIRE = :3
 `
 
 const CheckExistingLend = `
@@ -79,10 +79,10 @@ const InsertUser = `
 
 const UpdateReturnDate = `
 	UPDATE OWL_LENDREG.LEND
-	SET RETURN_DATE = :4
+	SET RETURN_DATE = TO_TIMESTAMP(CURRENT_TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS.FF3')
 	WHERE STUDENT_ID = :1
 	AND SELECTION_ID = :2
-	AND EXPIRE_DATE = :3
+	AND LEND_EXPIRE = :3
 `
 
 // Specific identifiers to ensure the correct one is deleted
@@ -90,7 +90,7 @@ const DeleteReturnedLendRecord = `
 	DELETE FROM OWL_LENDREG.LEND
 	WHERE STUDENT_ID = :1
 	AND SELECTION_ID = :2
-	AND EXPIRE_DATE = :3
+	AND LEND_EXPIRE = :3
 	AND RETURN_DATE = :4
 `
 
