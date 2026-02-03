@@ -58,27 +58,43 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
     // ----------------------------------------------
     // Helpers
     async function handleAction(event) {
-        const customEl = event.currentTarget.closest('astro-deletion');
-        const rowData = extractData.call(event.currentTarget);
+        const row = event.currentTarget.closest('tr');
+        console.log("row dataset:", row?.dataset);
 
-        if (customEl.dataset.specificActionLabel !== "true") {  // Data attributes store values as strings
-            await handleRedelivered(rowData.student_id, rowData.selection_id, rowData.expire_date, rowData.return_date);
+        if (!row) return;
+
+        const { studentId, selectionId, expireDate, returnDate } = row.dataset;
+
+        if (row.dataset.specificActionLabel !== "true") {  // Data attributes store values as strings
+            await handleRedelivered(studentId, selectionId, expireDate, returnDate);
             return;
         }
 
         if (await window.confirmDeletion()) {  // Expects reference to be of JS variable or function
-            await handleDelete(rowData.student_id, rowData.selection_id, rowData.expire_date, rowData.return_date);
+            await handleDelete(studentId, selectionId, expireDate, returnDate);
         }
     }
 
     async function extractData() {
-        var row = this.closest('tr');
-        var tds = row.querySelectorAll('td');
+        const row = this.closest('tr');
+        const dataset = row?.dataset ?? {};
+
+        if (dataset.studentId || dataset.selectionId || dataset.expireDate || dataset.returnDate) {
+            return {
+                student_id: dataset.studentId,
+                selection_id: dataset.selectionId,
+                expire_date: dataset.expireDate,
+                return_date: dataset.returnDate,
+            };
+        }
+
+        const tds = row?.querySelectorAll('td') ?? [];
+
         return {
-            student_id: tds[0].innerText,
-            selection_id: tds[1].innerText,
-            expire_date: tds[6].innerText,
-            return_date: tds[7]?.innerText,
+            student_id: tds[0]?.textContent?.trim(),
+            selection_id: tds[1]?.textContent?.trim(),
+            expire_date: tds[6]?.textContent?.trim(),
+            return_date: tds[7]?.textContent?.trim(),
         };
     }
 
@@ -106,6 +122,7 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
         try {
 			const res = await postReturnDate(student_id, selection_id, expire_date);
 			if (res.ok) console.log("Redelivered peripherals.");
+            
             console.log("Client handleRedelivered data:", student_id, selection_id, expire_date);
 		} catch (err) {
 			console.error('Denied invalid action.', err);
