@@ -88,11 +88,11 @@ const UpdateReturnDate = `
 
 // Specific identifiers to ensure the correct one is deleted
 const DeleteReturnedLendRecord = `
-	DELETE FROM OWL_LENDREG.LEND
+	UPDATE OWL_LENDREG.LEND
+	SET RETURN_DATE=NULL
 	WHERE STUDENT_ID = :1
 	AND SELECTION_ID = :2
 	AND LEND_EXPIRE = :3
-	AND RETURN_DATE = :4
 `
 
 // Allow query calls from handlers

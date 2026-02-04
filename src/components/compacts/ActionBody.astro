@@ -27,7 +27,7 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
             {showSpecificActionLabel ? "Delete" : "Redelivered"}
         </button>
     </astro-deletion>
-    <form id="revert" method="post" style="display: inline;">
+    <form id="revert-form" method="post" style="display: inline;">
         <button
             id="revert-btn"
             type="submit" 
@@ -57,28 +57,49 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
 
     // ----------------------------------------------
     // Helpers
-    async function handleAction(event) {
+    function getRowData(event) {
         const row = event.currentTarget.closest('tr');
-        console.log("row dataset:", row?.dataset);
-
-        if (!row) return;
+        if (!row) return null;
 
         const { studentId, selectionId, expireDate, returnDate } = row.dataset;
+        return { studentId, selectionId, expireDate, returnDate, row };
+    }
 
-        if (row.dataset.specificActionLabel !== "true") {  // Data attributes store values as strings
+    async function handleAction(event) {
+        const data = getRowData(event);
+        if (!data) return;
+
+        const { studentId, selectionId, expireDate, returnDate, row } = data;
+
+        if (row.dataset.specificActionLabel !== "true") {
             await handleRedelivered(studentId, selectionId, expireDate, returnDate);
             return;
         }
 
-        if (await window.confirmDeletion()) {  // Expects reference to be of JS variable or function
+        if (await window.confirmDeletion()) {
             await handleDelete(studentId, selectionId, expireDate, returnDate);
         }
     }
 
-    async function handleRevertAction(student_id, selection_id, expire_date, return_date) {
+    async function handleRedelivered(student_id, selection_id, expire_date) {
         try {
-            // const res = await postRevertRecord(student_id, selection_id, expire_date, return_date);
-            // if (res.ok) console.log("Reverted record");
+            const res = await postReturnDate(
+                Number(student_id),
+                Number(selection_id),
+                expire_date,
+            );
+            if (res.ok) console.log("Redelivered peripherals.");
+            
+            console.log("Client handleRedelivered data:", student_id, selection_id, expire_date);
+        } catch (err) {
+            console.error('Denied invalid action.', err);
+        }
+    }
+
+    async function handleRevertAction(student_id, selection_id, expire_date) {
+        try {
+            const res = await postRevertRecord(student_id, selection_id, expire_date);
+            if (res.ok) console.log("Reverted record");
             console.log("Reverted record");
         } catch (err) {
             console.error('Denied invalid.', err);
@@ -95,29 +116,18 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
 		}
     }
 
-    async function handleRedelivered(student_id, selection_id, expire_date) {
-        try {
-			const res = await postReturnDate(
-                Number(student_id),
-                Number(selection_id),
-                expire_date,
-            );
-			if (res.ok) console.log("Redelivered peripherals.");
-            
-            console.log("Client handleRedelivered data:", student_id, selection_id, expire_date);
-		} catch (err) {
-			console.error('Denied invalid action.', err);
-		}
-    }
-
     // Handle request from form submission (revert-btn)
     async function handleSubmit(event) {
         event.preventDefault(); // Prevent URL encoding
         event.stopPropagation();
 
-        handleRevertAction(student_id, selection_id, expire_date, return_date);
+        const data = getRowData(event);
+        if (!data) return;
 
-        const form = document.getElementById('revert');
-        if (form) form.addEventListener('submit', handleSubmit);
+        const { studentId, selectionId, expireDate } = data;
+        await handleRevertAction(studentId, selectionId, expireDate);
     }
+    
+    const form = document.getElementById('revert-form');
+    if (form) form.addEventListener('submit', handleSubmit);
 </script>

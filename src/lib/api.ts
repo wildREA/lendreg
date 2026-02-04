@@ -31,22 +31,6 @@ export async function getSession(cookieHeader?: string | null) {
     return res.json();
 }
 
-export async function postRevertRecord(
-    student: number,
-    selection_id: number,
-    expire_date: Date,
-    return_date: Date,
-) {
-}
-
-export async function postDeleteRecord(
-    student_id: number,
-    selection_id: number,
-    expire_date: Date,
-    return_date: Date,
-) {
-}
-
 export async function postReturnDate(
     student_id: number,
     selection_id: number,
@@ -64,6 +48,29 @@ export async function postReturnDate(
     });
     if (!res.ok) throw new Error("Failed to mark as `redelivered`.");
     return res;
+}
+
+export async function postRevertRecord(
+    student_id: number,
+    selection_id: number,
+    expire_date: Date,
+) {
+    const res = await fetch(apiURL + `/revert`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', },
+        credentials: 'include',
+        body: JSON.stringify({ student_id, selection_id, expire_date }),
+    });
+    if (!res.ok) throw new Error("Failed to revert return.");
+    return res;
+}
+
+export async function postDeleteRecord(
+    student_id: number,
+    selection_id: number,
+    expire_date: Date,
+    return_date: Date,
+) {
 }
 
 export async function postLend(
@@ -125,6 +132,7 @@ export async function postRegister(
 function toOracleTimestamp(value: string | Date): string {
     if (value instanceof Date) {
         const pad = (n: number, l = 2) => String(n).padStart(l, "0");
+
         return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())} ` +
             `${pad(value.getHours())}:${pad(value.getMinutes())}:${pad(value.getSeconds())}.` +
             `${pad(value.getMilliseconds(), 3)}`;
