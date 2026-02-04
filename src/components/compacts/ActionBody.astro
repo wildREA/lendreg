@@ -27,11 +27,10 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
             {showSpecificActionLabel ? "Delete" : "Redelivered"}
         </button>
     </astro-deletion>
-    <form id="revert-form" method="post" style="display: inline;">
+    <form data-revert-form="true" method="post" style="display: inline;">
         <button
-            id="revert-btn"
             type="submit" 
-            class={`border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D] ${showSpecificActionLabel ? "" : "hidden"}`}
+            class={`revert-btn border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D] ${showSpecificActionLabel ? "" : "hidden"}`}
         >
             {showSpecificActionLabel ? "Revert" : "Redelivered"}
         </button>
@@ -121,6 +120,9 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
         event.preventDefault(); // Prevent URL encoding
         event.stopPropagation();
 
+        const form = event.target.closest('form');
+        if (!form || !form.matches('[data-revert-form="true"]')) return;
+
         const data = getRowData(event);
         if (!data) return;
 
@@ -128,6 +130,6 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
         await handleRevertAction(studentId, selectionId, expireDate, returnDate);
     }
 
-    const form = document.getElementById('revert-form');
-    if (form) form.addEventListener('submit', handleSubmit);
+    const table = document.querySelector('table');
+    if (table) table.addEventListener('submit', handleSubmit);
 </script>
