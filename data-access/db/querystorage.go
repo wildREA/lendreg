@@ -84,7 +84,6 @@ const AddReturnDate = `
 	WHERE STUDENT_ID = :1
 	AND SELECTION_ID = :2
 	AND LEND_EXPIRE = TO_TIMESTAMP(:3, 'YYYY-MM-DD HH24:MI:SS.FF3')
-	AND RETURN_DATE = TO_TIMESTAMP(:4, 'YYYY-MM-DD HH24:MI:SS.FF3')
 `
 
 const RemoveReturnDate = `
@@ -93,6 +92,7 @@ const RemoveReturnDate = `
 	WHERE STUDENT_ID = :1
 	AND SELECTION_ID = :2
 	AND LEND_EXPIER = TO_TIMESTAMP(:3, 'YYYY-MM-DD HH24:MI:SS.FF3')
+	AND RETURN_DATE = TO_TIMESTAMP(:4, 'YYYY-MM-DD HH24:MI:SS.FF3')
 `
 
 // Specific identifiers to ensure the correct one is deleted

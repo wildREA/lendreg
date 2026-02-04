@@ -77,7 +77,9 @@ func RevertReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, payload.ExpireDate, payload.ReturnDate)
+	oracleDate := payload.ExpireDate.Format("2006-01-02 15:04:05.000")
+
+	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, oracleDate)
 	exists, hadError := middleware.ScanExistence(w, row)
 	if hadError {
 		return
