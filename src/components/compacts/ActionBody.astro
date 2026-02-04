@@ -75,29 +75,6 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
         }
     }
 
-    async function extractData() {
-        const row = this.closest('tr');
-        const dataset = row?.dataset ?? {};
-
-        if (dataset.studentId || dataset.selectionId || dataset.expireDate || dataset.returnDate) {
-            return {
-                student_id: dataset.studentId,
-                selection_id: dataset.selectionId,
-                expire_date: dataset.expireDate,
-                return_date: dataset.returnDate,
-            };
-        }
-
-        const tds = row?.querySelectorAll('td') ?? [];
-
-        return {
-            student_id: tds[0]?.textContent?.trim(),
-            selection_id: tds[1]?.textContent?.trim(),
-            expire_date: tds[6]?.textContent?.trim(),
-            return_date: tds[7]?.textContent?.trim(),
-        };
-    }
-
     async function handleRevertAction(student_id, selection_id, expire_date, return_date) {
         try {
             // const res = await postRevertRecord(student_id, selection_id, expire_date, return_date);
