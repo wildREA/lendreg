@@ -1,4 +1,6 @@
-const apiURL = "http://localhost:8080/api"
+const apiURL = import.meta.env.SSR
+  ? (import.meta.env.PUBLIC_API_URL ?? "http://localhost:8080/api")
+  : "/api";
 
 // Operation functions
 export async function getReturns(cookieHeader?: string | null) {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"sync"
+	"time"
 )
 
 var (
@@ -21,6 +22,7 @@ func SSEHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("X-Accel-Buffering", "no")
 
 	msgCh := make(chan string, 8)
 
@@ -39,10 +41,16 @@ func SSEHandler(w http.ResponseWriter, r *http.Request) {
 	flusher.Flush()
 
 	notify := r.Context().Done()
+	keepAlive := time.NewTicker(15 * time.Second)
+	defer keepAlive.Stop()
+
 	for {
 		select {
 		case msg := <-msgCh:
 			fmt.Fprintf(w, "event: update\ndata: %s\n\n", msg)
+			flusher.Flush()
+		case <-keepAlive.C:
+			fmt.Fprint(w, ": ping\n\n")
 			flusher.Flush()
 		case <-notify:
 			return

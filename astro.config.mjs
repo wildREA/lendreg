@@ -9,6 +9,12 @@ export default defineConfig({
                 '@lib': '/src/lib',
             },
         },
+        server: {
+            proxy: {
+                '/sse': 'http://localhost:8080',
+                '/api': 'http://localhost:8080',
+            }
+        }
     },
     experimental: {
         csp: {
