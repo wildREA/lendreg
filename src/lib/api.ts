@@ -53,13 +53,19 @@ export async function postReturnDate(
 export async function postRevertRecord(
     student_id: number,
     selection_id: number,
-    expire_date: Date,
+    expire_date: string | Date,
+    return_date: string | Date,
 ) {
     const res = await fetch(apiURL + `/revert`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', },
         credentials: 'include',
-        body: JSON.stringify({ student_id, selection_id, expire_date }),
+        body: JSON.stringify({
+            student_id: Number(student_id),
+            selection_id: Number(selection_id),
+            expire_date: toOracleTimestamp(expire_date),
+            return_date: toOracleTimestamp(return_date),
+        }),
     });
     if (!res.ok) throw new Error("Failed to revert return.");
     return res;

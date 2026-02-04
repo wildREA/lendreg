@@ -78,12 +78,21 @@ const InsertUser = `
 	VALUES (:1, :2, :3, :4)
 `
 
-const UpdateReturnDate = `
+const AddReturnDate = `
 	UPDATE OWL_LENDREG.LEND
 	SET RETURN_DATE = CURRENT_TIMESTAMP
 	WHERE STUDENT_ID = :1
 	AND SELECTION_ID = :2
 	AND LEND_EXPIRE = TO_TIMESTAMP(:3, 'YYYY-MM-DD HH24:MI:SS.FF3')
+	AND RETURN_DATE = TO_TIMESTAMP(:4, 'YYYY-MM-DD HH24:MI:SS.FF3')
+`
+
+const RemoveReturnDate = `
+	UPDATE OWL_LENDREG.LEND
+	SET RETURN_DATE = NULL
+	WHERE STUDENT_ID = :1
+	AND SELECTION_ID = :2
+	AND LEND_EXPIER = TO_TIMESTAMP(:3, 'YYYY-MM-DD HH24:MI:SS.FF3')
 `
 
 // Specific identifiers to ensure the correct one is deleted

@@ -7,6 +7,7 @@ import (
 	"data-access/domain"
 	"data-access/middleware"
 	"encoding/json"
+	"fmt"
 	"net/http"
 )
 
@@ -48,7 +49,7 @@ func SendReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := db.Exec(db.UpdateReturnDate, payload.StudentID, payload.SelectionID, oracleDate)
+	_, err := db.Exec(db.AddReturnDate, payload.StudentID, payload.SelectionID, oracleDate)
 	if middleware.CheckInternalServerStatus(w, err) {
 		return
 	}
@@ -71,6 +72,7 @@ func RevertReturnHandler(w http.ResponseWriter, r *http.Request) {
 
 	var payload domain.Lend
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+		fmt.Printf("JSON (revert) data: %v\n %v", payload, err)
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return
 	}
@@ -85,7 +87,7 @@ func RevertReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := db.Exec(db.UpdateReturnDate, payload.StudentID, payload.SelectionID, payload.ExpireDate, payload.ReturnDate)
+	_, err := db.Exec(db.RemoveReturnDate, payload.StudentID, payload.SelectionID, payload.ExpireDate, payload.ReturnDate)
 	if middleware.CheckInternalServerStatus(w, err) {
 		return
 	}

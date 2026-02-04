@@ -96,9 +96,9 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
         }
     }
 
-    async function handleRevertAction(student_id, selection_id, expire_date) {
+    async function handleRevertAction(student_id, selection_id, expire_date, return_date) {
         try {
-            const res = await postRevertRecord(student_id, selection_id, expire_date);
+            const res = await postRevertRecord(student_id, selection_id, expire_date, return_date);
             if (res.ok) console.log("Reverted record");
             console.log("Reverted record");
         } catch (err) {
@@ -124,10 +124,10 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
         const data = getRowData(event);
         if (!data) return;
 
-        const { studentId, selectionId, expireDate } = data;
-        await handleRevertAction(studentId, selectionId, expireDate);
+        const { studentId, selectionId, expireDate, returnDate } = data;
+        await handleRevertAction(studentId, selectionId, expireDate, returnDate);
     }
-    
+
     const form = document.getElementById('revert-form');
     if (form) form.addEventListener('submit', handleSubmit);
 </script>
