@@ -36,7 +36,9 @@ func SendReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, payload.ExpireDate)
+	oracleDate := payload.ExpireDate.Format("2006-01-02 15:04:05.000")
+
+	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, oracleDate)
 	returned, hadError := middleware.ScanExistence(w, row)
 	if hadError {
 		return
@@ -46,7 +48,7 @@ func SendReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := db.Exec(db.UpdateReturnDate, payload.StudentID, payload.SelectionID, payload.ExpireDate)
+	_, err := db.Exec(db.UpdateReturnDate, payload.StudentID, payload.SelectionID, oracleDate)
 	if middleware.CheckInternalServerStatus(w, err) {
 		return
 	}

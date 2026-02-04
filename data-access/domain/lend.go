@@ -5,8 +5,8 @@ import (
 	"time"
 )
 
-// handlers.SendLendsAsJSON
-// handlers.SendLendRequestHandler
+// handlers.lends
+// handlers.returns
 type Lend struct {
 	StudentID      int          `json:"student_id"`
 	SelectionID    int          `json:"selection_id"`

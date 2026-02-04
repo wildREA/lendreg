@@ -97,7 +97,11 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
 
     async function handleRedelivered(student_id, selection_id, expire_date) {
         try {
-			const res = await postReturnDate(student_id, selection_id, expire_date);
+			const res = await postReturnDate(
+                Number(student_id),
+                Number(selection_id),
+                expire_date,
+            );
 			if (res.ok) console.log("Redelivered peripherals.");
             
             console.log("Client handleRedelivered data:", student_id, selection_id, expire_date);

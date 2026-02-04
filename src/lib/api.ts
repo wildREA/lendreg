@@ -1,5 +1,6 @@
 const apiURL = "http://localhost:8080/api"
 
+// Operation functions
 export async function getReturns(cookieHeader?: string | null) {
     const res = await fetch(apiURL + `/returns`, {
         headers: cookieHeader ? { cookie: cookieHeader } : undefined
@@ -49,17 +50,15 @@ export async function postReturnDate(
     selection_id: number,
     due_date: string | Date,
 ) {
-    const body = {
-        student_id: Number(student_id),
-        selection_id: Number(selection_id),
-        due_date: due_date instanceof Date ? due_date.toISOString() : due_date,
-    }
-
     const res = await fetch(apiURL + `/return`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', },
         credentials: 'include',
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+            student_id: Number(student_id),
+            selection_id: Number(selection_id),
+            due_date: toOracleTimestamp(due_date),
+        }),
     });
     if (!res.ok) throw new Error("Failed to mark as `redelivered`.");
     return res;
@@ -118,4 +117,16 @@ export async function postRegister(
     })
     if (!res.ok) throw new Error("Registration failed.");
     return res;
+}
+
+// Helper functions
+function toOracleTimestamp(value: string | Date): string {
+    if (value instanceof Date) {
+        const pad = (n: number, l = 2) => String(n).padStart(l, "0");
+        return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())} ` +
+            `${pad(value.getHours())}:${pad(value.getMinutes())}:${pad(value.getSeconds())}.` +
+            `${pad(value.getMilliseconds(), 3)}`;
+    }
+
+    return value;
 }

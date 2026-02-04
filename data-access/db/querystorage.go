@@ -35,11 +35,12 @@ const FindPeripheralsBySerial = `
 `
 
 const CheckIsReturned = `
-	SELECT RETURN_DATE
+	SELECT 1
 	FROM OWL_LENDREG.LEND
 	WHERE STUDENT_ID = :1
 	AND SELECTION_ID = :2
-	AND LEND_EXPIRE = :3
+	AND LEND_EXPIRE = TO_TIMESTAMP(:3, 'YYYY-MM-DD HH24:MI:SS.FF3')
+	AND RETURN_DATE IS NOT NULL
 `
 
 const CheckExistingLend = `
@@ -79,10 +80,10 @@ const InsertUser = `
 
 const UpdateReturnDate = `
 	UPDATE OWL_LENDREG.LEND
-	SET RETURN_DATE = TO_TIMESTAMP(CURRENT_TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS.FF3')
+	SET RETURN_DATE = CURRENT_TIMESTAMP
 	WHERE STUDENT_ID = :1
 	AND SELECTION_ID = :2
-	AND LEND_EXPIRE = :3
+	AND LEND_EXPIRE = TO_TIMESTAMP(:3, 'YYYY-MM-DD HH24:MI:SS.FF3')
 `
 
 // Specific identifiers to ensure the correct one is deleted
