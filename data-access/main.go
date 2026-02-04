@@ -30,6 +30,7 @@ func main() {
 	http.HandleFunc("/api/register", logRequest(middleware.CORS(handlers.RegisterHandler)))
 	http.HandleFunc("/api/admin", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.AdminHandler))))
 	http.HandleFunc("/api/session", logRequest(middleware.CORS(handlers.SessionHandler)))
+	http.HandleFunc("/sse", logRequest(middleware.CORS(handlers.SSEHandler)))
 
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
