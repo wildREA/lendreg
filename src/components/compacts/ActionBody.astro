@@ -30,7 +30,7 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
     <form data-revert-form="true" method="post" style="display: inline;">
         <button
             type="submit" 
-            class={`revert-btn border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D] ${showSpecificActionLabel ? "" : "hidden"}`}
+            class={`border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D] ${showSpecificActionLabel ? "" : "hidden"}`}
         >
             {showSpecificActionLabel ? "Revert" : "Redelivered"}
         </button>
