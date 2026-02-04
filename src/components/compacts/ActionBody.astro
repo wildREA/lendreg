@@ -27,8 +27,9 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
             {showSpecificActionLabel ? "Delete" : "Redelivered"}
         </button>
     </astro-deletion>
-    <form data-revert-form="true" method="post" style="display: inline;">
+    <form id="revert-form" method="post" style="display: inline;">
         <button
+            id="revert-btn"
             type="submit" 
             class={`border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D] ${showSpecificActionLabel ? "" : "hidden"}`}
         >
@@ -56,27 +57,22 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
 
     // ----------------------------------------------
     // Helpers
-    function getRowData(event) {
+    async function handleAction(event) {
         const row = event.currentTarget.closest('tr');
-        if (!row) return null;
+        console.log("row dataset:", row?.dataset);
+
+        if (!row) return;
 
         const { studentId, selectionId, expireDate, returnDate } = row.dataset;
-        return { studentId, selectionId, expireDate, returnDate, row };
-    }
 
-    async function handleAction(event) {
-        const data = getRowData(event);
-        if (!data) return;
-
-        const { studentId, selectionId, expireDate, returnDate, row } = data;
-
-        if (row.dataset.specificActionLabel !== "true") {
+        if (row.dataset.specificActionLabel !== "true") {  // Data attributes store values as strings
             await handleRedelivered(studentId, selectionId, expireDate, returnDate);
             return;
         }
 
-        if (await window.confirmDeletion()) {
+        if (await window.confirmDeletion()) {  // Expects reference to be of JS variable or function
             await handleDelete(studentId, selectionId, expireDate, returnDate);
+            return;
         }
     }
 
@@ -95,9 +91,9 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
         }
     }
 
-    async function handleRevertAction(student_id, selection_id, expire_date, return_date) {
+    async function handleRevertAction(student_id, selection_id, expire_date) {
         try {
-            const res = await postRevertRecord(student_id, selection_id, expire_date, return_date);
+            const res = await postRevertRecord(student_id, selection_id, expire_date);
             if (res.ok) console.log("Reverted record");
             console.log("Reverted record");
         } catch (err) {
@@ -120,16 +116,16 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
         event.preventDefault(); // Prevent URL encoding
         event.stopPropagation();
 
-        const form = event.target.closest('form');
-        if (!form || !form.matches('[data-revert-form="true"]')) return;
+        const row = event.currentTarget.closest('tr');
+        console.log("row dataset:", row?.dataset);
 
-        const data = getRowData(event);
-        if (!data) return;
+        if (!row) return;
 
-        const { studentId, selectionId, expireDate, returnDate } = data;
-        await handleRevertAction(studentId, selectionId, expireDate, returnDate);
+        const { studentId, selectionId, expireDate, returnDate } = row.dataset;
+
+        handleRevertAction(studentId, selectionId, expireDate, returnDate);
     }
 
-    const table = document.querySelector('table');
-    if (table) table.addEventListener('submit', handleSubmit);
+    const form = document.getElementById('revert-form');
+    if (form) form.addEventListener('submit', handleSubmit);
 </script>
