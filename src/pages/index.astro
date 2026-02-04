@@ -4,6 +4,8 @@ import Layout from "../layouts/Layout.astro";
 import Head from "../components/Head.astro"
 import NavbarAsHeader from '../components/NavbarAsHeader.astro';
 import Lendreg from "../components/Lendreg.astro";
+
+const sseScript = new URL('/scripts/sse-updater.js', Astro.url);
 ---
 
 <html lang="en">
@@ -13,7 +15,7 @@ import Lendreg from "../components/Lendreg.astro";
       	description="An overview of all lended peripherals"
       	url="/"
 		  />
-		  <script type="module" src="/scripts/sse-updater.js"></script>
+		  <script type="module" src={sseScript.href}></script>
   	</head>
   	<body class="m-0 p-0 bg-[#212121]">
 	    <Layout>
