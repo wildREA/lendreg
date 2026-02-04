@@ -265,7 +265,7 @@ func ScanExistence(w http.ResponseWriter, row *sql.Row) (bool, bool) {
 		if err == sql.ErrNoRows {
 			return false, false // No row means not found, no error
 		}
-		log.Printf("\nScanIntExistence DB error: %v", err)
+		log.Printf("ScanIntExistence DB error: %v", err)
 		http.Error(w, "DB error", http.StatusInternalServerError)
 		return false, true // Not found, had error
 	}
