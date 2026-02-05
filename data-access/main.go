@@ -28,7 +28,7 @@ func main() {
 	http.HandleFunc("/api/lend", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.SendLendRequestHandler))))
 
 	// Returns
-	http.HandleFunc("/api/returns", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.GetReturnsRequestHandler))))
+	http.HandleFunc("/api/returns", logRequest(middleware.CORS(handlers.GetReturnsRequestHandler)))
 	http.HandleFunc("/api/return", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.SendReturnHandler))))
 	http.HandleFunc("/api/revert", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.RevertReturnHandler))))
 	http.HandleFunc("/api/delete", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.DeleteReturnHandler))))
