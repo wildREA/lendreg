@@ -3,6 +3,12 @@ const apiURL = import.meta.env.SSR
   : "/api";
 
 // Operation functions
+export async function getOverdue() {
+    const res = await fetch(apiURL + `/overdue`);
+    if (!res.ok) throw new Error("Failed to retrieve overdues.");
+    return res.json();
+}
+
 export async function getReturns(cookieHeader?: string | null) {
     const res = await fetch(apiURL + `/returns`, {
         headers: cookieHeader ? { cookie: cookieHeader } : undefined

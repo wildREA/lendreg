@@ -1,0 +1,56 @@
+---
+import ActionHead from "./compacts/ActionHead.astro";
+import ActionBody from "./compacts/ActionBody.astro";
+import { shouldShowAction } from "../lib/states";
+import { getOverdue } from "../lib/api.ts";
+
+const overdue = await getOverdue();
+
+const session = Astro.locals.session;
+const pathname = Astro.url.pathname;
+
+const showAction = shouldShowAction(pathname, session);
+---
+
+<div id="container" class="max-w-auto mx-auto p-24 overflow-x-auto">
+	<main>
+		<section class="flex justify-center">
+			<table class="w-full min-w-max max-w-5xl border-collapse border border-gray-300 mx-auto">
+				<thead class="bg-[#212121] text-[#C9C9C9]">
+					<tr>
+						<th class="border border-[#555555] p-2 text-left">Student ID</th>
+						<th class="border border-[#555555] p-2 text-left">Selection</th>
+						<th class="border border-[#555555] p-2 text-left">Name</th>
+						<th class="border border-[#555555] p-2 text-left">Computer</th>
+						<th class="border border-[#555555] p-2 text-left">Serial</th>
+						<th class="border border-[#555555] p-2 text-left">Mouse (Serial)</th>
+						<th class="border border-[#555555] p-2 text-left">Return By</th>
+						{showAction && (
+							<ActionHead />
+						)}
+					</tr>
+				</thead>
+				<tbody class="bg-[#2A2A2A] text-[#C9C9C9]">
+					{overdue.map((p: any) => (
+						<tr
+							data-student-id={p.student_id}
+							data-selection-id={p.selection_id}
+							data-expire-date={p.due_date}
+						>
+							<td class="border border-[#555555] p-2">{p.student_id}</td>
+							<td class="border border-[#555555] p-2">{p.selection_id}</td>
+							<td class="border border-[#555555] p-2">{p.student_name}</td>
+							<td class="border border-[#555555] p-2">{p.computer}</td>
+							<td class="border border-[#555555] p-2">{p.computer_serial}</td>
+							<td class="border border-[#555555] p-2">{p.mouse_serial}</td>
+							<td class="border border-[#555555] p-2">{p.due_date}</td>
+							{showAction && (
+								<ActionBody />
+							)}
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</section>
+	</main>
+</div>
