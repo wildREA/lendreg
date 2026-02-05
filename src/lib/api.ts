@@ -40,7 +40,7 @@ export async function getSession(cookieHeader?: string | null) {
 export async function postReturnDate(
     student_id: number,
     selection_id: number,
-    expire_date: string | Date,
+    expire_date: Date,
 ) {
     const res = await fetch(apiURL + `/return`, {
         method: 'POST',
@@ -49,7 +49,7 @@ export async function postReturnDate(
         body: JSON.stringify({
             student_id: Number(student_id),
             selection_id: Number(selection_id),
-            due_date: toOracleTimestamp(expire_date),
+            due_date: expire_date,
         }),
     });
     if (!res.ok) throw new Error("Failed to mark as `redelivered`.");
@@ -59,8 +59,8 @@ export async function postReturnDate(
 export async function postRevertRecord(
     student_id: number,
     selection_id: number,
-    expire_date: string | Date,
-    return_date: string | Date,
+    expire_date: Date,
+    return_date: Date,
 ) {
     const res = await fetch(apiURL + `/revert`, {
         method: 'POST',
@@ -69,8 +69,8 @@ export async function postRevertRecord(
         body: JSON.stringify({
             student_id: Number(student_id),
             selection_id: Number(selection_id),
-            due_date: toOracleTimestamp(expire_date),
-            return_date: toOracleTimestamp(return_date),
+            due_date: expire_date,
+            return_date: return_date,
         }),
     });
     if (!res.ok) throw new Error("Failed to revert return.");
@@ -80,8 +80,8 @@ export async function postRevertRecord(
 export async function postDeleteRecord(
     student_id: number,
     selection_id: number,
-    expire_date: string | Date,
-    return_date: string | Date,
+    expire_date: Date,
+    return_date: Date,
 ) {
     const res = await fetch(apiURL + `/delete`, {
         method: 'POST',
@@ -90,8 +90,8 @@ export async function postDeleteRecord(
         body: JSON.stringify({
             student_id: Number(student_id),
             selection_id: Number(selection_id),
-            due_date: toOracleTimestamp(expire_date),
-            return_date: toOracleTimestamp(return_date),
+            due_date: expire_date,
+            return_date: return_date,
         }),
     });
     if (!res.ok) throw new Error("Failed to delete return.");
@@ -110,7 +110,7 @@ export async function postLend(
         body: JSON.stringify({
             student_name,
             computer_serial,
-            due_date: toOracleTimestamp(expire_date),
+            due_date: expire_date,
         }),
     });
     if (!res.ok) throw new Error("Failed to create lend.");

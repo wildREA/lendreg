@@ -80,6 +80,7 @@ import ComputerDropDownCompact from "./compacts/ComputerDropdownCompact.astro";
 
     flatpickr("#return_date", {
         enableTime: true,
+		enableSeconds: true,
         time_24hr: true,
         minDate: today,
         maxDate: maxDate,
@@ -87,14 +88,11 @@ import ComputerDropDownCompact from "./compacts/ComputerDropdownCompact.astro";
         disableMobile: false,
         defaultDate: new Date(today.getTime() + 24 * 60 * 60 * 1000),  // day + 86400000s = 2d
         onChange: function(selectedDates) {
-            if (!selectedDates[0]) {
-                alert("Return date is required.");
-                return;
-            }
-			
+			if (!selectedDates[0]) { alert("Return date is required."); return; }
             selectedDate = selectedDates[0];
+            }
         }
-    });
+ 	);
 
     async function verifyParse(student_name: string, computer_serial: string, return_date: Date) {
         const res = await postLend(student_name, computer_serial, return_date);

@@ -70,7 +70,7 @@ func SendLendRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	oracleDate := payload.ExpireDate.Time.Format("2006-01-02 15:04:05.000")
+	oracleDate := payload.ExpireDate.Format("2006-01-02 15:04:05.000")
 
 	_, err := db.Exec(db.InsertLend, studentId, selectionId, oracleDate)
 	if middleware.CheckInternalServerStatus(w, err) {

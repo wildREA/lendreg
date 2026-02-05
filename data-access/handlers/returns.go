@@ -37,7 +37,7 @@ func SendReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	oracleExpireDate := payload.ExpireDate.Time.Format("2006-01-02 15:04:05.000")
+	oracleExpireDate := payload.ExpireDate.Format("2006-01-02 15:04:05.000")
 	log.Printf("Expiration: %v = %v\n", payload.ExpireDate, oracleExpireDate)
 
 	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, oracleExpireDate)
@@ -77,7 +77,7 @@ func RevertReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	oracleExpireDate := payload.ExpireDate.Time.Format("2006-01-02 15:04:05.000")
+	oracleExpireDate := payload.ExpireDate.Format("2006-01-02 15:04:05.000")
 	oracleReturnDate := payload.ReturnDate.Format("2006-01-02 15:04:05.000")
 
 	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, oracleExpireDate)
@@ -117,7 +117,7 @@ func DeleteReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	oracleExpireDate := payload.ExpireDate.Time.Format("2006-01-02 15:04:05.000")
+	oracleExpireDate := payload.ExpireDate.Format("2006-01-02 15:04:05.000")
 	oracleReturnDate := payload.ReturnDate.Format("2006-01-02 15:04:05.000")
 
 	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, oracleExpireDate)
