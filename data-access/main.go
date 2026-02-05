@@ -33,6 +33,9 @@ func main() {
 	http.HandleFunc("/api/revert", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.RevertReturnHandler))))
 	http.HandleFunc("/api/delete", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.DeleteReturnHandler))))
 
+	// Overdue
+	http.HandleFunc("/api/overdue", logRequest(middleware.CORS(handlers.GetOverdueRequestHandler)))
+
 	// Auth
 	http.HandleFunc("/api/login", logRequest(middleware.CORS(handlers.LoginHandler)))
 	http.HandleFunc("/api/logout", logRequest(middleware.CORS(handlers.LogoutHandler)))

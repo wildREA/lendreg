@@ -1,8 +1,8 @@
 ---
 import ActionHead from "./compacts/ActionHead.astro";
 import ActionBody from "./compacts/ActionBody.astro";
-import { shouldShowAction } from "../lib/states";
-import { getOverdue } from "../lib/api.ts";
+import { shouldShowAction } from "@lib/states";
+import { getOverdue } from '@lib/api.ts';
 
 const overdue = await getOverdue();
 
@@ -24,7 +24,7 @@ const showAction = shouldShowAction(pathname, session);
 						<th class="border border-[#555555] p-2 text-left">Computer</th>
 						<th class="border border-[#555555] p-2 text-left">Serial</th>
 						<th class="border border-[#555555] p-2 text-left">Mouse (Serial)</th>
-						<th class="border border-[#555555] p-2 text-left">Return By</th>
+						<th class="border border-[#555555] p-2 text-left text-red-300">Due</th>
 						{showAction && (
 							<ActionHead />
 						)}
@@ -36,6 +36,7 @@ const showAction = shouldShowAction(pathname, session);
 							data-student-id={p.student_id}
 							data-selection-id={p.selection_id}
 							data-expire-date={p.due_date}
+							data-return-date={p.return_date}
 						>
 							<td class="border border-[#555555] p-2">{p.student_id}</td>
 							<td class="border border-[#555555] p-2">{p.selection_id}</td>
@@ -43,7 +44,7 @@ const showAction = shouldShowAction(pathname, session);
 							<td class="border border-[#555555] p-2">{p.computer}</td>
 							<td class="border border-[#555555] p-2">{p.computer_serial}</td>
 							<td class="border border-[#555555] p-2">{p.mouse_serial}</td>
-							<td class="border border-[#555555] p-2">{p.due_date}</td>
+							<td class="border border-[#555555] p-2 bg-[#2A0000] text-[#C90000]">{p.due_date}</td>
 							{showAction && (
 								<ActionBody />
 							)}

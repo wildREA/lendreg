@@ -2,8 +2,7 @@ package db
 
 import "database/sql"
 
-// LEND_EXPIRE AS RETURN_DATE (UX)
-const ViewLends = `
+const ViewOverdue = `
 	SELECT
 		STUDENT_ID,
 		SELECTION_ID,
@@ -11,8 +10,9 @@ const ViewLends = `
 		COMPUTER,
 		SERIAL,
 		MOUSE_SERIAL,
+		LEND_EXPIRE,
 		RETURN_DATE
-	FROM OWL_LENDREG.VLENT
+	FROM OWL_LENDREG.VOVERDUE
 `
 
 // LEND_EXPIRE, RETURN_DATE (BACKEND)
@@ -27,6 +27,19 @@ const ViewReturns = `
 		LEND_EXPIRE,
 		RETURN_DATE
 	FROM OWL_LENDREG.VRETURNS
+`
+
+// LEND_EXPIRE AS RETURN_DATE (UX)
+const ViewLends = `
+	SELECT
+		STUDENT_ID,
+		SELECTION_ID,
+		FULL_NAME,
+		COMPUTER,
+		SERIAL,
+		MOUSE_SERIAL,
+		RETURN_DATE
+	FROM OWL_LENDREG.VLENT
 `
 
 const StudentIdFromName = `

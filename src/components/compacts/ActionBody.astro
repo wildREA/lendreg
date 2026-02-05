@@ -11,7 +11,7 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
 ---
 
 <td class="border border-[#555555] p-2">
-    <astro-deletion
+    <astro-buttons
         data-routes={ROUTES}
         data-student-id={student_id}
         data-selection-id={selection_id}
@@ -35,7 +35,7 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
         >
             {showSpecificActionLabel ? "Revert" : "Redelivered"}
         </button>
-    </astro-deletion>
+    </astro-buttons>
 </td>
 
 <script type="module" src="/src/vite-scripts/swal-action.js"></script>
@@ -53,7 +53,7 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
         }
     }
 
-    if (!customElements.get('astro-deletion')) customElements.define('astro-deletion', DeleteConfirmation);
+    if (!customElements.get('astro-buttons')) customElements.define('astro-buttons', DeleteConfirmation);
 
     // ----------------------------------------------
     // Helpers

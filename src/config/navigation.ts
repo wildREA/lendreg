@@ -6,6 +6,7 @@
 export const ROUTES = {
   HOME: '/',
   RETURN: '/returns',
+  OVERDUE: '/overdue',
   ADMIN: '/admin',
   LOGIN: '/login',
   REGIST: '/register',
@@ -19,9 +20,14 @@ export const NAVIGATION_ITEMS = [
     id: 'nav-home',
   },
   {
-    label: "Returns",
+    label: 'Returns',
     href: ROUTES.RETURN,
     id: 'nav-returns',
+  },
+  {
+    label: 'Overdue',
+    href: ROUTES.OVERDUE,
+    id: 'nav-overdue',
   },
   {
     label: 'Admin',

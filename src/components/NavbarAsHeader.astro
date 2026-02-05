@@ -2,7 +2,6 @@
 import "../styles/navbar.css";
 import { ROUTES } from "../config/navigation";
 import {
-    isAuthenticated,
     shouldShowAdmin,
     shouldShowLogin,
     shouldShowLogout,
@@ -46,6 +45,13 @@ const showLogout = shouldShowLogout(session);
                 Returns
             </a>
             <a
+                href={ROUTES.OVERDUE}
+                data-nav="overdue"
+                class="text-[#C9C9C9] hover:text-white transition-colors"
+            >
+                Overdue
+            </a>
+            <a
                 href={ROUTES.ADMIN}
                 data-nav="admin"
                 class={`text-[#C9C9C9] hover:text-white transition-colors ${showAdmin ? "" : "hidden"}`}
@@ -86,6 +92,13 @@ const showLogout = shouldShowLogout(session);
             class="block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors"
         >
             Returns
+        </a>
+        <a
+            href={ROUTES.OVERDUE}
+            data-nav="overdue"
+            class="block px-4 py-3 text-[#C9C9C9] hover:bg-red-700 hover:text-white transition-colors"
+        >
+            Overdue
         </a>
         <a
             href={ROUTES.ADMIN}
