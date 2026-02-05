@@ -111,7 +111,12 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
 
     async function handleDelete(student_id, selection_id, expire_date, return_date) {
         try {
-			const res = await postDeleteRecord(student_id, selection_id, expire_date, return_date);
+			const res = await postDeleteRecord(
+                Number(student_id),
+                Number(selection_id),
+                expire_date,
+                return_date,
+            );
 			if (res.ok) console.log("Deleted lend record.");
             console.log("Deleted lend record.");
 		} catch (err) {

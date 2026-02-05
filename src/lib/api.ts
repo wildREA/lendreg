@@ -80,8 +80,8 @@ export async function postRevertRecord(
 export async function postDeleteRecord(
     student_id: number,
     selection_id: number,
-    expire_date: Date,
-    return_date: Date,
+    expire_date: string | Date,
+    return_date: string | Date,
 ) {
     const res = await fetch(apiURL + `/delete`, {
         method: 'POST',
@@ -101,13 +101,17 @@ export async function postDeleteRecord(
 export async function postLend(
     student_name: string,
     computer_serial: string,
-    return_date: Date,
+    expire_date: Date,
 ) {
     const res = await fetch(apiURL + `/lend`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', },
         credentials: 'include',
-        body: JSON.stringify({ student_name, computer_serial, return_date }),
+        body: JSON.stringify({
+            student_name,
+            computer_serial,
+            due_date: toOracleTimestamp(expire_date),
+        }),
     });
     if (!res.ok) throw new Error("Failed to create lend.");
     return res;
