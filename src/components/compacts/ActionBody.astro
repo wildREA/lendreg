@@ -1,5 +1,5 @@
 ---
-import { shouldShowSpecificActionLabel } from "@lib/states";
+import { shouldShowBlacklistLabel, shouldShowSpecificActionLabel } from "@lib/states";
 import { ROUTES } from "src/config/navigation";
 
 const session = Astro.locals.session;
@@ -7,6 +7,7 @@ const pathname = Astro.url.pathname;
 
 const { student_id, selection_id, expire_date, return_date } = Astro.props;
 
+const showBlacklistLabel = shouldShowBlacklistLabel(pathname, session);
 const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session);
 ---
 
@@ -17,15 +18,17 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
         data-selection-id={selection_id}
         data-expire-date={expire_date}
         data-return-date={return_date}
+        data-special-action-label={showBlacklistLabel}
         data-specific-action-label={showSpecificActionLabel}
     >
         <button
             id="action-btn"
-            data-action={`${showSpecificActionLabel ? "delete" : "redeliver"}`}
+            data-action={showSpecificActionLabel ? (showBlacklistLabel ? "blacklist" : "delete") : "redeliver"}
+
             type="button"
             class="border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D]"
         >
-            {showSpecificActionLabel ? "Delete" : "Redelivered"}
+            {showSpecificActionLabel ? (showBlacklistLabel ? "Blacklist" : "Delete") : "Redelivered"}
         </button>
         <button
             id="revert-btn"
@@ -40,6 +43,7 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
 
 <script type="module" src="/src/vite-scripts/swal-action.js"></script>
 <script type="module">
+import { number } from "astro:schema";
 import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api";
 
     // Astro class definition for HTMLElement custom behavior    
@@ -66,13 +70,18 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
         const { studentId, selectionId, expireDate, returnDate } = row.dataset;
         const action = event.currentTarget.dataset.action;
 
-        if (action === "revert") {
-            await handleRevertAction(studentId, selectionId, expireDate, returnDate);
+        if (action === "blacklist") {
+            await handleBlacklist(studentId, selectionId);
             return;
         }
 
         if (action === "redeliver") {
-            await handleRedelivered(studentId, selectionId, expireDate, returnDate);
+            await handleRedeliver(studentId, selectionId, expireDate, returnDate);
+            return;
+        }
+
+        if (action === "revert") {
+            await handleRevert(studentId, selectionId, expireDate, returnDate);
             return;
         }
 
@@ -82,7 +91,19 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
         }
     }
 
-    async function handleRedelivered(student_id, selection_id, expire_date) {
+    async function handleBlacklist(student_id, selection_id) {
+        try {
+            const res = await postBlacklist(
+                Number(student_id),
+                Number(selection_id),
+            );
+            if (res.ok) console.log("Student blacklisted.");
+        } catch (err) {
+            console.error('Invalid blacklist.', err);
+        }
+    }
+
+    async function handleRedeliver(student_id, selection_id, expire_date) {
         try {
             const res = await postReturnDate(
                 Number(student_id),
@@ -95,7 +116,7 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
         }
     }
 
-    async function handleRevertAction(student_id, selection_id, expire_date, return_date) {
+    async function handleRevert(student_id, selection_id, expire_date, return_date) {
         try {
             const res = await postRevertRecord(
                 Number(student_id),
