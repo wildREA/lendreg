@@ -6,7 +6,6 @@ import (
 	"data-access/middleware"
 	"database/sql"
 	"encoding/json"
-	"fmt"
 	"net/http"
 )
 
@@ -23,7 +22,6 @@ func GetLendsRequestHandler(w http.ResponseWriter, r *http.Request) {
 
 // SendLendRequestHandler creates a new lend record for a student borrowing a peripheral device.
 func SendLendRequestHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Printf("SendLendRequestHandler: called\n")
 	if middleware.DebugFetch(w, r) {
 		return
 	}

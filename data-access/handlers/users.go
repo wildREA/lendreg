@@ -116,14 +116,12 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
-
 	payload.Password = passwdHash
 
 	keyHash, err := middleware.HashKey(w, payload.Key)
 	if err != nil {
 		return
 	}
-
 	payload.Key = keyHash
 
 	if err := middleware.RegisterUserIntoDB(&payload); err != nil {

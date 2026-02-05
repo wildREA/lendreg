@@ -40,7 +40,7 @@ export async function getSession(cookieHeader?: string | null) {
 export async function postReturnDate(
     student_id: number,
     selection_id: number,
-    due_date: string | Date,
+    expire_date: string | Date,
 ) {
     const res = await fetch(apiURL + `/return`, {
         method: 'POST',
@@ -49,7 +49,7 @@ export async function postReturnDate(
         body: JSON.stringify({
             student_id: Number(student_id),
             selection_id: Number(selection_id),
-            due_date: toOracleTimestamp(due_date),
+            due_date: toOracleTimestamp(expire_date),
         }),
     });
     if (!res.ok) throw new Error("Failed to mark as `redelivered`.");
@@ -69,7 +69,7 @@ export async function postRevertRecord(
         body: JSON.stringify({
             student_id: Number(student_id),
             selection_id: Number(selection_id),
-            expire_date: toOracleTimestamp(expire_date),
+            due_date: toOracleTimestamp(expire_date),
             return_date: toOracleTimestamp(return_date),
         }),
     });
@@ -83,6 +83,19 @@ export async function postDeleteRecord(
     expire_date: Date,
     return_date: Date,
 ) {
+    const res = await fetch(apiURL + `/delete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', },
+        credentials: 'include',
+        body: JSON.stringify({
+            student_id: Number(student_id),
+            selection_id: Number(selection_id),
+            due_date: toOracleTimestamp(expire_date),
+            return_date: toOracleTimestamp(return_date),
+        }),
+    });
+    if (!res.ok) throw new Error("Failed to delete return.");
+    return res;
 }
 
 export async function postLend(

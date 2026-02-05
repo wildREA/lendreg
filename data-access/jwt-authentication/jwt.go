@@ -57,6 +57,7 @@ func CreateJwtToken(w http.ResponseWriter, p *domain.RegisterRequest) error {
 	}
 
 	setupSecureCookies(w, tokenString)
+
 	return nil
 }
 
@@ -90,6 +91,7 @@ func ValidateJWTFromRequest(r *http.Request) (*jwt.Token, error) {
 		if token.Method != jwt.SigningMethodHS256 {
 			return nil, errors.New("unexpected signing method")
 		}
+
 		return jwtKey, nil
 	})
 }

@@ -105,12 +105,12 @@ func ServeUniversalLendsQuery(
 	if CheckInternalServerStatus(w, err) {
 		return
 	}
-
 	defer rows.Close()
 
 	lends := []domain.Lend{}
 	for rows.Next() {
 		var p domain.Lend
+
 		dest := scanArgs(&p)
 		if ValidateLendQueryScan(w, rows, dest...) {
 			return
@@ -164,9 +164,11 @@ func BuildLendScanArgs(p *domain.Lend, includeReturn bool) []interface{} {
 		&p.MouseSerial,
 		&p.ExpireDate,
 	}
+
 	if includeReturn {
 		args = append(args, &p.ReturnDateScan)
 	}
+
 	return args
 }
 
@@ -265,9 +267,11 @@ func ScanExistence(w http.ResponseWriter, row *sql.Row) (bool, bool) {
 		if err == sql.ErrNoRows {
 			return false, false // No row means not found, no error
 		}
+
 		log.Printf("ScanIntExistence DB error: %v", err)
 		http.Error(w, "DB error", http.StatusInternalServerError)
 		return false, true // Not found, had error
 	}
+
 	return count > 0, false // Found, no error
 }

@@ -21,17 +21,31 @@ func logRequest(next http.HandlerFunc) http.HandlerFunc {
 func main() {
 	db.Connect()
 
+	// --------
+
+	// Lends
 	http.HandleFunc("/api/lends", logRequest(middleware.CORS(handlers.GetLendsRequestHandler)))
 	http.HandleFunc("/api/lend", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.SendLendRequestHandler))))
+
+	// Returns
 	http.HandleFunc("/api/returns", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.GetReturnsRequestHandler))))
 	http.HandleFunc("/api/return", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.SendReturnHandler))))
 	http.HandleFunc("/api/revert", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.RevertReturnHandler))))
+	http.HandleFunc("/api/delete", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.DeleteReturnHandler))))
+
+	// Auth
 	http.HandleFunc("/api/login", logRequest(middleware.CORS(handlers.LoginHandler)))
 	http.HandleFunc("/api/logout", logRequest(middleware.CORS(handlers.LogoutHandler)))
 	http.HandleFunc("/api/register", logRequest(middleware.CORS(handlers.RegisterHandler)))
+	http.HandleFunc("/api/session", logRequest(middleware.CORS(handlers.SessionHandler))) // JWT
+
+	// Security
 	http.HandleFunc("/api/admin", logRequest(middleware.CORS(jwtauth.ProtectedHandler(handlers.AdminHandler))))
-	http.HandleFunc("/api/session", logRequest(middleware.CORS(handlers.SessionHandler)))
+
+	// Server-to-Client Communication
 	http.HandleFunc("/sse", logRequest(middleware.CORS(handlers.SSEHandler)))
+
+	// --------
 
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }

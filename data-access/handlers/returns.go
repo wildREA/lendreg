@@ -7,7 +7,6 @@ import (
 	"data-access/domain"
 	"data-access/middleware"
 	"encoding/json"
-	"fmt"
 	"net/http"
 )
 
@@ -37,9 +36,9 @@ func SendReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	oracleDate := payload.ExpireDate.Format("2006-01-02 15:04:05.000")
+	oracleExpireDate := payload.ExpireDate.Format("2006-01-02 15:04:05.000")
 
-	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, oracleDate)
+	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, oracleExpireDate)
 	returned, hadError := middleware.ScanExistence(w, row)
 	if hadError {
 		return
@@ -49,7 +48,7 @@ func SendReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := db.Exec(db.AddReturnDate, payload.StudentID, payload.SelectionID, oracleDate)
+	_, err := db.Exec(db.AddReturnDate, payload.StudentID, payload.SelectionID, oracleExpireDate)
 	if middleware.CheckInternalServerStatus(w, err) {
 		return
 	}
@@ -72,24 +71,24 @@ func RevertReturnHandler(w http.ResponseWriter, r *http.Request) {
 
 	var payload domain.Lend
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
-		fmt.Printf("JSON (revert) data: %v\n %v", payload, err)
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return
 	}
 
-	oracleDate := payload.ExpireDate.Format("2006-01-02 15:04:05.000")
+	oracleExpireDate := payload.ExpireDate.Format("2006-01-02 15:04:05.000")
+	oracleReturnDate := payload.ReturnDate.Format("2006-01-02 15:04:05.000")
 
-	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, oracleDate)
+	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, oracleExpireDate)
 	exists, hadError := middleware.ScanExistence(w, row)
 	if hadError {
 		return
 	}
-	if exists {
+	if !exists {
 		http.Error(w, "Lend is missing a return date", http.StatusConflict)
 		return
 	}
 
-	_, err := db.Exec(db.RemoveReturnDate, payload.StudentID, payload.SelectionID, payload.ExpireDate, payload.ReturnDate)
+	_, err := db.Exec(db.RemoveReturnDate, payload.StudentID, payload.SelectionID, oracleExpireDate, oracleReturnDate)
 	if middleware.CheckInternalServerStatus(w, err) {
 		return
 	}
@@ -116,7 +115,10 @@ func DeleteReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, payload.ExpireDate, payload.ReturnDate)
+	oracleExpireDate := payload.ExpireDate.Format("2006-01-02 15:04:05.000")
+	oracleReturnDate := payload.ReturnDate.Format("2006-01-02 15:04:05.000")
+
+	row := db.QueryRow(db.CheckIsReturned, payload.StudentID, payload.SelectionID, oracleExpireDate)
 	exists, hadError := middleware.ScanExistence(w, row)
 	if hadError {
 		return
@@ -126,7 +128,7 @@ func DeleteReturnHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := db.Exec(db.DeleteReturnedLendRecord, payload.StudentID, payload.SelectionID, payload.ExpireDate, payload.ReturnDate)
+	_, err := db.Exec(db.DeleteReturnedLendRecord, payload.StudentID, payload.SelectionID, oracleExpireDate, oracleReturnDate)
 	if middleware.CheckInternalServerStatus(w, err) {
 		return
 	}

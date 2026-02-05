@@ -2,7 +2,6 @@ package db
 
 import (
 	"database/sql"
-	"fmt"
 	"log"
 	"os"
 	"path/filepath"
@@ -16,20 +15,17 @@ var db *sql.DB
 
 // Application connection to database
 func Connect() {
-	// Load environment variables from .env file
 	envPath := filepath.Join("..", ".env")
 	if err := godotenv.Load(envPath); err != nil {
 		log.Printf("Warning: could not load .env file from %s: %v", envPath, err)
 	}
 
-	// Capture connection properties
 	user := os.Getenv("DBUSER")
 	passwd := os.Getenv("DBPASS")
 	service := "XE"
 	host := "127.0.0.1"
 	port := "1521"
 
-	// Get a database handle (open connection)
 	var err error
 	dsn := "oracle://" + user + ":" + passwd + "@" + host + ":" + port + "/" + service
 	db, err = sql.Open("godror", dsn)
@@ -37,15 +33,13 @@ func Connect() {
 		log.Fatalf("unable to open DB: %v", err)
 	}
 
-	// Test connection
 	pingErr := db.Ping()
 	if pingErr != nil {
 		log.Fatalf("unable to ping DB: %v", pingErr)
 	}
 
-	fmt.Println("Connected! >>> [" + service + "]")
+	log.Println("Connected! >>> [" + service + "]")
 
-	// Connection safety measures
 	db.SetMaxOpenConns(1)
 	db.SetMaxIdleConns(1)
 	db.SetConnMaxIdleTime(1 * time.Minute)
