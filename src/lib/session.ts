@@ -1,15 +1,23 @@
 import { getSession, postLogout } from "@lib/api";
 import { ROUTES } from "../config/navigation";
 import {
-  isAuthenticated,
   shouldShowAdmin,
   shouldShowLogin,
   shouldShowLogout,
   shouldShowRegister,
 } from "./states";
 
+type BrowserWindow = {
+  location: {
+    pathname: string;
+    assign: (url: string) => void;
+  };
+};
+
+const browserWindow = window as unknown as BrowserWindow;
+
 function applyAuthState(session: any) {
-  const pathname = window.location.pathname;
+  const pathname = browserWindow.location.pathname;
 
   console.log("applyAuthState called with:", { pathname, session });
 
@@ -34,7 +42,7 @@ function wireLogout() {
         await postLogout();
         sessionStorage.removeItem("session");
       } finally {
-        window.location.assign(ROUTES.LOGIN);
+        browserWindow.location.assign(ROUTES.LOGIN);
       }
     });
   });
