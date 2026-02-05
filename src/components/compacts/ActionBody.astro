@@ -1,5 +1,5 @@
 ---
-import { shouldShowBlacklistLabel, shouldShowSpecificActionLabel } from "@lib/states";
+import { shouldShowBlacklistActionLabel, shouldShowSpecificActionLabel, shouldShowSpecialActionLabel } from "@lib/states";
 import { ROUTES } from "src/config/navigation";
 
 const session = Astro.locals.session;
@@ -7,8 +7,17 @@ const pathname = Astro.url.pathname;
 
 const { student_id, selection_id, expire_date, return_date } = Astro.props;
 
-const showBlacklistLabel = shouldShowBlacklistLabel(pathname, session);
+const showBlacklistLabel = shouldShowBlacklistActionLabel(pathname, session);
 const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session);
+const showSpecialActionLabel = shouldShowSpecialActionLabel(pathname, session);
+
+const action = showSpecificActionLabel
+    ? (showBlacklistLabel ? "blacklist" : "delete")
+    : "redeliver";
+
+const label = showSpecificActionLabel
+    ? (showBlacklistLabel ? "Blacklist" : "Delete")
+    : "Redeliver";
 ---
 
 <td class="border border-[#555555] p-2">
@@ -18,25 +27,24 @@ const showSpecificActionLabel = shouldShowSpecificActionLabel(pathname, session)
         data-selection-id={selection_id}
         data-expire-date={expire_date}
         data-return-date={return_date}
-        data-special-action-label={showBlacklistLabel}
         data-specific-action-label={showSpecificActionLabel}
+        data-special-action-label={showSpecialActionLabel}
     >
         <button
             id="action-btn"
-            data-action={showSpecificActionLabel ? (showBlacklistLabel ? "blacklist" : "delete") : "redeliver"}
-
+            data-action={action}
             type="button"
             class="border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D]"
         >
-            {showSpecificActionLabel ? (showBlacklistLabel ? "Blacklist" : "Delete") : "Redelivered"}
+            {label}
         </button>
         <button
             id="revert-btn"
             data-action="revert"
             type="button" 
-            class={`border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D] ${showSpecificActionLabel ? "" : "hidden"}`}
+            class={`border border-[#555555] px-4 py-2 bg-[#212121] hover:bg-[#1D1D1D] ${showSpecialActionLabel ? "" : "hidden"}`}
         >
-            {showSpecificActionLabel ? "Revert" : "Redelivered"}
+            {showSpecialActionLabel ? "Revert" : "Redelivered"}
         </button>
     </astro-buttons>
 </td>
@@ -98,7 +106,7 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
             );
             if (res.ok) console.log("Student blacklisted.");
         } catch (err) {
-            console.error('Invalid blacklist.', err);
+            console.error('Denied invalid action.', err);
         }
     }
 
@@ -125,7 +133,7 @@ import { postReturnDate, postDeleteRecord, postRevertRecord } from "/src/lib/api
             );
             if (res.ok) console.log("Reverted record");
         } catch (err) {
-            console.error('Denied invalid.', err);
+            console.error('Denied invalid action.', err);
         }
     }
 

@@ -37,6 +37,23 @@ export async function getSession(cookieHeader?: string | null) {
     return res.json();
 }
 
+export async function postBlacklist(
+    student_id: number,
+    selection_id: number,
+) {
+    const res = await fetch(apiURL + `/overdue`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+            student_id: Number(student_id),
+            selection_id: Number(selection_id),
+        }),
+    });
+    if (!res.ok) throw new Error("Failed to blacklist student.");
+    return res;
+}
+
 export async function postReturnDate(
     student_id: number,
     selection_id: number,

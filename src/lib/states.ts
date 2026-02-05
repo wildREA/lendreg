@@ -1,4 +1,5 @@
 import { ROUTES } from "../config/navigation";
+import { redirectIfUnauthenticated } from "./route-guards";
 
 const ACTION_ROUTES: readonly string[] = [
     ROUTES.HOME,
@@ -18,11 +19,15 @@ export function shouldShowDeleteConfirmation(pathname: string, session: SessionS
     return isAuthenticated(session) && pathname === ROUTES.RETURN;
 }
 
-export function shouldShowBlacklistLabel(pathname: string, session: SessionShape | null | undefined): boolean {
+export function shouldShowBlacklistActionLabel(pathname: string, session: SessionShape | null | undefined): boolean {
     return isAuthenticated(session) && pathname === ROUTES.OVERDUE;
 }
 
 export function shouldShowSpecificActionLabel(pathname: string, session: SessionShape | null | undefined): boolean {
+    return isAuthenticated(session) && (pathname === ROUTES.RETURN || pathname === ROUTES.OVERDUE);
+}
+
+export function shouldShowSpecialActionLabel(pathname: string, session: SessionShape | null | undefined): boolean {
     return isAuthenticated(session) && pathname === ROUTES.RETURN;
 }
 
