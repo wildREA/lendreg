@@ -54,26 +54,10 @@ const SelectionIdFromSerial = `
 	WHERE SERIAL = :1
 `
 
-const FindStudentsByName = `
-    SELECT STUDENT_ID, FULL_NAME
-    FROM OWL_LENDREG.VSTUDENTS
-    WHERE UPPER(FULL_NAME) LIKE '%' || UPPER(:1) || '%'
-    ORDER BY FULL_NAME
-    FETCH FIRST 10 ROWS ONLY
-`
-
 const FindUserByUsernameOrEmail = `
 	SELECT ID, USERNAME, EMAIL, PASSWORD, KEY
 	FROM OWL_LENDREG.USERS
 	WHERE USERNAME = :1 OR EMAIL = :2
-`
-
-const FindPeripheralsBySerial = `
-    SELECT SELECTION_ID, COMPUTER, SERIAL, MOUSE_SERIAL
-    FROM OWL_LENDREG.VPERIPHERAL
-    WHERE UPPER(SERIAL) LIKE '%' || UPPER(:1) || '%'
-    ORDER BY COMPUTER
-    FETCH FIRST 10 ROWS ONLY
 `
 
 const CheckIsReturned = `
@@ -103,11 +87,6 @@ const CheckIfEmailAlreadyRegistered = `
 	SELECT EMAIL
 	FROM OWL_LENDREG.USERS
 	WHERE EMAIL = :1
-`
-
-const InsertDateOfReturn = `
-	INSERT INTO OWL_LENDREG.LEND (RETURN_DATE)
-	VALUES (TO_TIMESTAMP(:1, 'YYYY-MM-DD HH24:MI:SS.FF3'))
 `
 
 const InsertLend = `
